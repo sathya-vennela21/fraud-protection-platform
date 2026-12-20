@@ -1,0 +1,17 @@
+{
+  "source": {
+    "channel": "transaction",
+    "merchant": "Demo Merchant",
+    "amount_minor": 150000,
+    "currency": "INR",
+    "masked_reference": "****1234",
+    "status": "reported",
+    "entry_point": "payment_app"
+  },
+  "occurred_at": "2026-12-20T10:12:00+05:30",
+  "context": {
+    "sensitive_info_shared": "otp"
+  },
+  "collection_method": "synthetic_fixture",
+  "consent_to_store": true
+}

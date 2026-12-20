@@ -1,0 +1,1113 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fraud Protection Platform",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/events": {
+      "post": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Ingest Event",
+        "operationId": "ingest_event_api_v1_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events/{event_id}": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get Event",
+        "operationId": "get_event_api_v1_events__event_id__get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CallSource": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "entry_point": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "sms_inbox",
+              "call_interface",
+              "email_inbox",
+              "payment_app",
+              "notification",
+              "unknown"
+            ],
+            "title": "Entry Point",
+            "default": "unknown"
+          },
+          "channel": {
+            "type": "string",
+            "const": "call",
+            "title": "Channel"
+          },
+          "caller_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+[1-9]\\d{6,14}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Number"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "incoming",
+              "outgoing",
+              "unknown"
+            ],
+            "title": "Direction",
+            "default": "unknown"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 86400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "title": "CallSource"
+      },
+      "Context": {
+        "properties": {
+          "claimed_organisation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimed Organisation"
+          },
+          "requested_action": {
+            "type": "string",
+            "enum": [
+              "click_link",
+              "share_otp",
+              "share_credentials",
+              "make_payment",
+              "install_app",
+              "none",
+              "unknown"
+            ],
+            "title": "Requested Action",
+            "default": "unknown"
+          },
+          "sensitive_info_shared": {
+            "type": "string",
+            "enum": [
+              "otp",
+              "credentials",
+              "card_details",
+              "none",
+              "unknown"
+            ],
+            "title": "Sensitive Info Shared",
+            "default": "unknown"
+          },
+          "sanitised_summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sanitised Summary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Context"
+      },
+      "EmailSource": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "entry_point": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "sms_inbox",
+              "call_interface",
+              "email_inbox",
+              "payment_app",
+              "notification",
+              "unknown"
+            ],
+            "title": "Entry Point",
+            "default": "unknown"
+          },
+          "channel": {
+            "type": "string",
+            "const": "email",
+            "title": "Channel"
+          },
+          "sender_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Email"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Links"
+          },
+          "spf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "neutral",
+                  "softfail",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spf"
+          },
+          "dkim": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dkim"
+          },
+          "dmarc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dmarc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "title": "EmailSource"
+      },
+      "EventRecord": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "web",
+              "sms",
+              "call",
+              "email",
+              "transaction",
+              "notification"
+            ],
+            "title": "Event Type"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebSource"
+              },
+              {
+                "$ref": "#/components/schemas/SMSSource"
+              },
+              {
+                "$ref": "#/components/schemas/CallSource"
+              },
+              {
+                "$ref": "#/components/schemas/EmailSource"
+              },
+              {
+                "$ref": "#/components/schemas/TransactionSource"
+              },
+              {
+                "$ref": "#/components/schemas/NotificationSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "channel",
+              "mapping": {
+                "call": "#/components/schemas/CallSource",
+                "email": "#/components/schemas/EmailSource",
+                "notification": "#/components/schemas/NotificationSource",
+                "sms": "#/components/schemas/SMSSource",
+                "transaction": "#/components/schemas/TransactionSource",
+                "web": "#/components/schemas/WebSource"
+              }
+            }
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "occurrence_offset": {
+            "type": "string",
+            "title": "Occurrence Offset"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "ingested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ingested At"
+          },
+          "network": {
+            "items": {
+              "$ref": "#/components/schemas/NetworkObservation"
+            },
+            "type": "array",
+            "title": "Network"
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/Indicator"
+            },
+            "type": "array",
+            "title": "Indicators"
+          },
+          "collection_method": {
+            "type": "string",
+            "enum": [
+              "manual_report",
+              "synthetic_fixture"
+            ],
+            "title": "Collection Method"
+          },
+          "verification_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verification Status",
+            "default": "unverified"
+          },
+          "consent_to_store": {
+            "type": "boolean",
+            "const": true,
+            "title": "Consent To Store"
+          },
+          "risk_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Score"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "related_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Related Event Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "event_type",
+          "source",
+          "occurred_at",
+          "occurrence_offset",
+          "captured_at",
+          "ingested_at",
+          "network",
+          "context",
+          "indicators",
+          "collection_method",
+          "consent_to_store"
+        ],
+        "title": "EventRecord"
+      },
+      "EventSubmission": {
+        "properties": {
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebSource"
+              },
+              {
+                "$ref": "#/components/schemas/SMSSource"
+              },
+              {
+                "$ref": "#/components/schemas/CallSource"
+              },
+              {
+                "$ref": "#/components/schemas/EmailSource"
+              },
+              {
+                "$ref": "#/components/schemas/TransactionSource"
+              },
+              {
+                "$ref": "#/components/schemas/NotificationSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "channel",
+              "mapping": {
+                "call": "#/components/schemas/CallSource",
+                "email": "#/components/schemas/EmailSource",
+                "notification": "#/components/schemas/NotificationSource",
+                "sms": "#/components/schemas/SMSSource",
+                "transaction": "#/components/schemas/TransactionSource",
+                "web": "#/components/schemas/WebSource"
+              }
+            }
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "network": {
+            "items": {
+              "$ref": "#/components/schemas/NetworkObservation"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Network"
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "collection_method": {
+            "type": "string",
+            "enum": [
+              "manual_report",
+              "synthetic_fixture"
+            ],
+            "title": "Collection Method",
+            "default": "manual_report"
+          },
+          "consent_to_store": {
+            "type": "boolean",
+            "const": true,
+            "title": "Consent To Store"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "occurred_at",
+          "consent_to_store"
+        ],
+        "title": "EventSubmission"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Indicator": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "url_origin",
+              "domain",
+              "phone",
+              "sender_id",
+              "email",
+              "ip",
+              "organisation",
+              "merchant",
+              "app_package"
+            ],
+            "title": "Kind"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "field_path": {
+            "type": "string",
+            "title": "Field Path"
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "derived_from_report"
+            ],
+            "title": "Provenance"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value",
+          "field_path",
+          "provenance"
+        ],
+        "title": "Indicator"
+      },
+      "NetworkObservation": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "website_host",
+              "mail_relay",
+              "reported_source",
+              "reported_destination"
+            ],
+            "title": "Role"
+          },
+          "ip": {
+            "type": "string",
+            "title": "Ip"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 65535.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "udp",
+              "http",
+              "https",
+              "smtp",
+              "unknown"
+            ],
+            "title": "Protocol",
+            "default": "unknown"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "user_report",
+              "supplied_header",
+              "supplied_dns_record",
+              "synthetic_fixture"
+            ],
+            "title": "Origin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "ip",
+          "origin"
+        ],
+        "title": "NetworkObservation",
+        "description": "Each address has an explicit role; none is a verified attacker's IP."
+      },
+      "NotificationSource": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "entry_point": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "sms_inbox",
+              "call_interface",
+              "email_inbox",
+              "payment_app",
+              "notification",
+              "unknown"
+            ],
+            "title": "Entry Point",
+            "default": "unknown"
+          },
+          "channel": {
+            "type": "string",
+            "const": "notification",
+            "title": "Channel"
+          },
+          "package_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Name"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "title": "NotificationSource"
+      },
+      "SMSSource": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "entry_point": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "sms_inbox",
+              "call_interface",
+              "email_inbox",
+              "payment_app",
+              "notification",
+              "unknown"
+            ],
+            "title": "Entry Point",
+            "default": "unknown"
+          },
+          "channel": {
+            "type": "string",
+            "const": "sms",
+            "title": "Channel"
+          },
+          "sender_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Id"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Links"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "title": "SMSSource"
+      },
+      "TransactionSource": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "entry_point": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "sms_inbox",
+              "call_interface",
+              "email_inbox",
+              "payment_app",
+              "notification",
+              "unknown"
+            ],
+            "title": "Entry Point",
+            "default": "unknown"
+          },
+          "channel": {
+            "type": "string",
+            "const": "transaction",
+            "title": "Channel"
+          },
+          "merchant": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant"
+          },
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Minor"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "masked_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\*{2,16}[A-Z0-9]{1,4}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Masked Reference"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "pending",
+              "completed",
+              "failed",
+              "unknown"
+            ],
+            "title": "Status",
+            "default": "unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "title": "TransactionSource"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WebSource": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "entry_point": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "sms_inbox",
+              "call_interface",
+              "email_inbox",
+              "payment_app",
+              "notification",
+              "unknown"
+            ],
+            "title": "Entry Point",
+            "default": "unknown"
+          },
+          "channel": {
+            "type": "string",
+            "const": "web",
+            "title": "Channel"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel",
+          "url"
+        ],
+        "title": "WebSource"
+      }
+    }
+  }
+}

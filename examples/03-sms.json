@@ -1,0 +1,18 @@
+{
+  "source": {
+    "channel": "sms",
+    "sender_id": "+12025550101",
+    "links": [
+      "https://rental.example/verify"
+    ],
+    "entry_point": "sms_inbox"
+  },
+  "occurred_at": "2026-12-20T10:08:00+05:30",
+  "context": {
+    "claimed_organisation": "Demo Rental",
+    "requested_action": "share_otp",
+    "sanitised_summary": "Reported message requested payment verification."
+  },
+  "collection_method": "synthetic_fixture",
+  "consent_to_store": true
+}

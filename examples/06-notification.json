@@ -1,0 +1,11 @@
+{
+  "source": {
+    "channel": "notification",
+    "package_name": "example.demo",
+    "link": "https://rental.example",
+    "entry_point": "notification"
+  },
+  "occurred_at": "2026-12-20T10:10:00+05:30",
+  "collection_method": "synthetic_fixture",
+  "consent_to_store": true
+}
