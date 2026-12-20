@@ -1,5 +1,7 @@
 package com.fraudprotection.demo
 
+import java.io.File
+import kotlinx.serialization.json.JsonArray
 import org.junit.Assert.*
 import org.junit.Test
 import kotlinx.serialization.json.jsonObject
@@ -8,7 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 class ReportDraftTest {
     @Test fun sixChannelsUseUemSubmissionContract() {
-        Channel.entries.forEach { channel ->
+        val samples = Channel.entries.map { channel ->
             val draft = ReportDraft(channel=channel).sample().copy(consent=true)
             assertTrue(draft.validationErrors().toString(), draft.validationErrors().isEmpty())
             val event = draft.toSubmission()
@@ -17,6 +19,11 @@ class ReportDraftTest {
             assertFalse(event.containsKey("risk_score"))
             assertFalse(event.containsKey("event_id"))
             assertFalse(event.containsKey("incident_id"))
+            event
+        }
+        // Optional CI handoff: only export the validated fictional example submissions.
+        System.getenv("UEM_CONTRACT_OUT")?.takeIf { it.isNotBlank() }?.let { output ->
+            File(output).writeText(JsonArray(samples).toString(), Charsets.UTF_8)
         }
     }
     @Test fun consentRequiredAndNoActualSecrets() {
