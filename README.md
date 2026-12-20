@@ -40,6 +40,8 @@ The tests are also compatible with pytest if installed.
 - docs/day-1.md — architecture, data contract, scope and deferred work
 - docs/openapi.json — generated API contract
 - android/ and dashboard/ — reserved folders for later milestones
+- backend/app/threat_intelligence/ — isolated, offline-first intelligence intake; only authored synthetic fixtures are approved
+- docs/threat-intelligence-sources.md — source inventory, licensing status, evidence semantics and approval policy
 
 ## Local development only
 

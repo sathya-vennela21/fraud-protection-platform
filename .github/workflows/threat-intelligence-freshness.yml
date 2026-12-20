@@ -1,0 +1,36 @@
+name: Threat intelligence source review freshness
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "backend/app/threat_intelligence/**"
+      - "backend/tests/test_threat_intelligence.py"
+      - "docs/threat-intelligence-sources.md"
+      - ".github/workflows/threat-intelligence-freshness.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check source-review dates
+        run: python -m app.threat_intelligence.cli check-freshness
+      - name: Run threat-intelligence contract tests
+        run: python -m unittest discover -s tests -p test_threat_intelligence.py -v
