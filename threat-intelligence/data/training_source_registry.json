@@ -1,5 +1,5 @@
 {
-  "registry_version": "0.1",
+  "registry_version": "0.2",
   "reviewed_on": "2026-12-20",
   "sources": [
     {
@@ -9,7 +9,10 @@
       "url": "https://attack.mitre.org/resources/attack-data-and-tools/",
       "format": "STIX 2.0/2.1 JSON",
       "terms": "https://attack.mitre.org/resources/legal-and-branding/terms-of-use/",
-      "status": "selected_records_imported"
+      "status": "selected_records_imported",
+      "snapshot_version": "20.1",
+      "release_commit": "e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07",
+      "review_interval_days": 1
     },
     {
       "id": "capec",
@@ -19,7 +22,10 @@
       "format": "XML/CSV",
       "terms": "https://capec.mitre.org/about/termsofuse.html",
       "status": "selected_reference_metadata_imported",
-      "published_patterns": 559
+      "published_patterns": 559,
+      "snapshot_version": "3.9",
+      "review_interval_days": 1,
+      "snapshot_sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d"
     },
     {
       "id": "cve_list",
@@ -28,7 +34,8 @@
       "url": "https://www.cve.org/Downloads",
       "format": "CVE JSON",
       "terms": "https://www.cve.org/Legal/TermsOfUse",
-      "status": "three_published_records_imported"
+      "status": "three_published_records_imported",
+      "review_interval_days": 1
     },
     {
       "id": "nvd",
@@ -45,7 +52,9 @@
       "url": "https://github.com/cisagov/kev-data",
       "format": "JSON/CSV",
       "status": "full_id_date_index_imported",
-      "snapshot_count": 1861
+      "snapshot_count": 1861,
+      "snapshot_version": "2026.12.18",
+      "review_interval_days": 1
     },
     {
       "id": "uci_phiusiil",
@@ -90,6 +99,102 @@
       "url": "https://phishtank.org/developer_info.php",
       "status": "identified_not_ingested",
       "limitations": "Check rate limits, terms and API key requirements. Store normalized indicators with observation timestamps, never visit URLs."
+    },
+    {
+      "id": "ftc_scam_signals",
+      "category": "behavior_reference",
+      "publisher": "FTC",
+      "url": "https://consumer.ftc.gov/articles/how-avoid-scam",
+      "status": "reviewed_reference",
+      "limitations": "Consumer warning signals, not labeled records.",
+      "reviewed_on": "2026-12-20",
+      "review_interval_days": 7
+    },
+    {
+      "id": "rbi_be_aware",
+      "category": "india_fraud_advisory",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/Scripts/FS_PressRelease.aspx?prid=53372",
+      "status": "reviewed_reference",
+      "limitations": "2022 historical consumer awareness publication, not current incident telemetry.",
+      "reviewed_on": "2026-12-20",
+      "review_interval_days": 7
+    },
+    {
+      "id": "i4c_digital_arrest",
+      "category": "india_fraud_advisory",
+      "publisher": "I4C",
+      "url": "https://cybercrime.gov.in/pdf/Advisories/ADVISORYTAU-ADV-003DigitalArrest06.03.2025.pdf",
+      "status": "reviewed_reference",
+      "limitations": "2025-03-06 public warning, not individual incident ground truth.",
+      "reviewed_on": "2026-12-20",
+      "review_interval_days": 7
+    },
+    {
+      "id": "certin_ai_awareness",
+      "category": "india_fraud_advisory",
+      "publisher": "CERT-In",
+      "url": "https://cert-in.org.in/PDF/AI_booklet.pdf",
+      "status": "reviewed_reference",
+      "limitations": "Public safety guidance; not training labels or evidence of a particular AI-generated communication.",
+      "reviewed_on": "2026-12-20",
+      "review_interval_days": 7
+    },
+    {
+      "id": "icfd31k",
+      "category": "candidate_conversational_research",
+      "publisher": "SPELLAILab",
+      "url": "https://github.com/SPELLAILab/ICFD-31k",
+      "status": "not_ingested_restricted",
+      "limitations": "2026 synthetic English/Hinglish conversations, not recordings or real outcomes. Commercial deployment requires written author permission; no raw data acquired. Use defensive research only.",
+      "reviewed_on": "2026-12-20",
+      "published_conversations": 31000,
+      "terms": "https://github.com/SPELLAILab/ICFD-31k/blob/main/LICENSE-DATA.md"
+    },
+    {
+      "id": "dideco",
+      "category": "candidate_intent_research",
+      "publisher": "LREC 2026",
+      "url": "https://aclanthology.org/2026.lrec-1.542/",
+      "status": "not_ingested_terms_review",
+      "limitations": "220 generated emails; annotation corpus may help evaluate intents but synthetic data is not real-world evidence. Confirm dataset-specific terms before acquisition.",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "id": "spaphish",
+      "category": "candidate_psychological_research",
+      "publisher": "TU Delft",
+      "url": "https://research.tudelft.nl/en/datasets/spaphish-a-spanish-dataset-for-phishing-and-psychological-pattern/",
+      "status": "not_ingested_terms_review",
+      "limitations": "Spanish corpus; 1,395 emails including legitimate counterexamples. Language not representative of Indian use; verify license before import.",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "id": "smishing_imc25",
+      "category": "candidate_sms_research",
+      "publisher": "IMC 2025 research project",
+      "url": "https://github.com/reportsmishing/Smishing-Dataset-IMC25",
+      "status": "not_ingested_terms_review",
+      "limitations": "User-reported messages are not independently confirmed fraud; assess privacy, licensing, and temporal coverage before import.",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "id": "consented_india_incidents",
+      "category": "required_multichannel_labels",
+      "publisher": "Project / opt-in participants",
+      "url": "https://github.com/sathya-vennela21/fraud-protection-platform",
+      "status": "planned_not_collected",
+      "limitations": "Need independently adjudicated incident timelines and verified benign lookalikes in Hindi, Telugu, English and code-mixed text; de-identify, consent, and never collect OTP values or raw payment credentials.",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "id": "rdap",
+      "category": "domain_context",
+      "publisher": "ICANN",
+      "url": "https://www.icann.org/rdap",
+      "status": "identified_not_ingested",
+      "limitations": "Use domain registration context where disclosed; age or missing fields are never a fraud verdict. Do not visit suspected sites.",
+      "reviewed_on": "2026-12-20"
     }
   ]
 }

@@ -1,92 +1,321 @@
 [
   {
-    "id": "S001", "family": "rental-demo", "window": "pre_payment",
-    "channels": ["web", "call", "sms"], "observations": ["reported_link", "reported_voice_contact", "user_reported_sensitive_request", "same_reported_phone_across_channels"],
-    "label": "simulated_fraud", "pattern_candidates": ["CAPEC-98", "CAPEC-407"], "technique_candidates": ["T1566.004", "T1660"], "cve_candidates": [],
+    "id": "S001",
+    "family": "rental-demo",
+    "window": "pre_payment",
+    "channels": [
+      "web",
+      "call",
+      "sms"
+    ],
+    "observations": [
+      "reported_link",
+      "reported_voice_contact",
+      "user_reported_sensitive_request",
+      "same_reported_phone_across_channels"
+    ],
+    "label": "simulated_fraud",
+    "pattern_candidates": [
+      "CAPEC-98",
+      "CAPEC-407",
+      "CAPEC-415"
+    ],
+    "technique_candidates": [
+      "T1598.004",
+      "T1684"
+    ],
+    "cve_candidates": [],
     "decision_note": "Request independent verification before payment. Candidate behavior, not confirmed attribution."
   },
   {
-    "id": "S002", "family": "rental-demo", "window": "post_disclosure",
-    "channels": ["web", "email", "call", "sms", "notification", "transaction"], "observations": ["reported_link", "user_reported_sensitive_request", "same_reported_phone_across_channels", "user_reported_otp_disclosure", "unrecognized_transaction_report"],
-    "label": "simulated_fraud", "pattern_candidates": ["CAPEC-98", "CAPEC-164", "CAPEC-407"], "technique_candidates": ["T1566.004", "T1660", "T1111"], "cve_candidates": [],
+    "id": "S002",
+    "family": "rental-demo",
+    "window": "post_disclosure",
+    "channels": [
+      "web",
+      "email",
+      "call",
+      "sms",
+      "notification",
+      "transaction"
+    ],
+    "observations": [
+      "reported_link",
+      "user_reported_sensitive_request",
+      "same_reported_phone_across_channels",
+      "user_reported_otp_disclosure",
+      "unrecognized_transaction_report"
+    ],
+    "label": "simulated_fraud",
+    "pattern_candidates": [
+      "CAPEC-98",
+      "CAPEC-164",
+      "CAPEC-407",
+      "CAPEC-415"
+    ],
+    "technique_candidates": [
+      "T1598.004",
+      "T1660",
+      "T1111",
+      "T1657"
+    ],
+    "cve_candidates": [],
     "decision_note": "User-reported disclosure and unrecognized payment warrant urgent safety guidance; account misuse still requires verification."
   },
   {
-    "id": "S003", "family": "mobile-message-demo", "window": "pre_payment",
-    "channels": ["sms", "web"], "observations": ["reported_mobile_message", "reported_link", "user_reported_sensitive_request"],
-    "label": "simulated_fraud", "pattern_candidates": ["CAPEC-164"], "technique_candidates": ["T1660"], "cve_candidates": [],
+    "id": "S003",
+    "family": "mobile-message-demo",
+    "window": "pre_payment",
+    "channels": [
+      "sms",
+      "web"
+    ],
+    "observations": [
+      "reported_mobile_message",
+      "reported_link",
+      "user_reported_sensitive_request"
+    ],
+    "label": "simulated_fraud",
+    "pattern_candidates": [
+      "CAPEC-164"
+    ],
+    "technique_candidates": [
+      "T1660"
+    ],
+    "cve_candidates": [],
     "decision_note": "Review message provenance and independent link intelligence without following the link."
   },
   {
-    "id": "S004", "family": "voice-demo", "window": "pre_disclosure",
-    "channels": ["call"], "observations": ["reported_voice_contact", "suspected_impersonation", "user_reported_sensitive_request"],
-    "label": "simulated_fraud", "pattern_candidates": ["CAPEC-407", "CAPEC-151"], "technique_candidates": ["T1566.004"], "cve_candidates": [],
+    "id": "S004",
+    "family": "voice-demo",
+    "window": "pre_disclosure",
+    "channels": [
+      "call"
+    ],
+    "observations": [
+      "reported_voice_contact",
+      "suspected_impersonation",
+      "user_reported_sensitive_request"
+    ],
+    "label": "simulated_fraud",
+    "pattern_candidates": [
+      "CAPEC-407",
+      "CAPEC-151",
+      "CAPEC-415"
+    ],
+    "technique_candidates": [
+      "T1598.004",
+      "T1684.001"
+    ],
+    "cve_candidates": [],
     "decision_note": "An independently verified organization contact is needed; no attribution to a telephone number."
   },
   {
-    "id": "S005", "family": "email-demo", "window": "pre_disclosure",
-    "channels": ["email", "web"], "observations": ["reported_link_in_email", "suspected_impersonation", "user_reported_sensitive_request", "email_authentication_failed"],
-    "label": "simulated_fraud", "pattern_candidates": ["CAPEC-98", "CAPEC-163"], "technique_candidates": ["T1566.002"], "cve_candidates": [],
+    "id": "S005",
+    "family": "email-demo",
+    "window": "pre_disclosure",
+    "channels": [
+      "email",
+      "web"
+    ],
+    "observations": [
+      "reported_link_in_email",
+      "suspected_impersonation",
+      "user_reported_sensitive_request",
+      "email_authentication_failed"
+    ],
+    "label": "simulated_fraud",
+    "pattern_candidates": [
+      "CAPEC-98",
+      "CAPEC-163"
+    ],
+    "technique_candidates": [
+      "T1598.003",
+      "T1684.001"
+    ],
+    "cve_candidates": [],
     "decision_note": "Check independent sender and link evidence; failed email authentication alone is not conclusive."
   },
   {
-    "id": "S006", "family": "mfa-demo", "window": "pre_disclosure",
-    "channels": ["notification"], "observations": ["unexpected_authentication_activity", "repeated_authentication_prompts"],
-    "label": "simulated_fraud", "pattern_candidates": [], "technique_candidates": ["T1621"], "cve_candidates": [],
+    "id": "S006",
+    "family": "mfa-demo",
+    "window": "pre_disclosure",
+    "channels": [
+      "notification"
+    ],
+    "observations": [
+      "unexpected_authentication_activity",
+      "repeated_authentication_prompts"
+    ],
+    "label": "simulated_fraud",
+    "pattern_candidates": [],
+    "technique_candidates": [
+      "T1621"
+    ],
+    "cve_candidates": [],
     "decision_note": "Prompt unexpected to the user; request identity-provider confirmation."
   },
   {
-    "id": "S007", "family": "gui-demo", "window": "pre_disclosure",
-    "channels": ["notification"], "observations": ["user_reported_suspicious_prompt", "authorized_device_security_evidence"],
-    "label": "simulated_fraud", "pattern_candidates": [], "technique_candidates": ["T1417.002"], "cve_candidates": [],
+    "id": "S007",
+    "family": "gui-demo",
+    "window": "pre_disclosure",
+    "channels": [
+      "notification"
+    ],
+    "observations": [
+      "user_reported_suspicious_prompt",
+      "authorized_device_security_evidence"
+    ],
+    "label": "simulated_fraud",
+    "pattern_candidates": [],
+    "technique_candidates": [
+      "T1417.002"
+    ],
+    "cve_candidates": [],
     "decision_note": "Hypothetical future authorized telemetry only; not collected by Day 1."
   },
   {
-    "id": "S008", "family": "normal-rental", "window": "pre_payment",
-    "channels": ["web", "email", "call", "sms"], "observations": ["reported_link", "reported_voice_contact", "same_reported_phone_across_channels", "independently_verified_organization"],
-    "label": "simulated_benign", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S008",
+    "family": "normal-rental",
+    "window": "pre_payment",
+    "channels": [
+      "web",
+      "email",
+      "call",
+      "sms"
+    ],
+    "observations": [
+      "reported_link",
+      "reported_voice_contact",
+      "same_reported_phone_across_channels",
+      "independently_verified_organization"
+    ],
+    "label": "simulated_benign",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "Same legitimate contact across several channels is not itself malicious."
   },
   {
-    "id": "S009", "family": "normal-mfa", "window": "authentication",
-    "channels": ["sms", "notification"], "observations": ["user_initiated_authentication", "expected_authentication_prompt"],
-    "label": "simulated_benign", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S009",
+    "family": "normal-mfa",
+    "window": "authentication",
+    "channels": [
+      "sms",
+      "notification"
+    ],
+    "observations": [
+      "user_initiated_authentication",
+      "expected_authentication_prompt"
+    ],
+    "label": "simulated_benign",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "Receiving an OTP notification does not mean an OTP was solicited or disclosed."
   },
   {
-    "id": "S010", "family": "normal-payment", "window": "post_payment",
-    "channels": ["transaction", "notification"], "observations": ["user_recognized_transaction", "user_initiated_payment"],
-    "label": "simulated_benign", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S010",
+    "family": "normal-payment",
+    "window": "post_payment",
+    "channels": [
+      "transaction",
+      "notification"
+    ],
+    "observations": [
+      "user_recognized_transaction",
+      "user_initiated_payment"
+    ],
+    "label": "simulated_benign",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "A transaction is not automatically suspicious."
   },
   {
-    "id": "S011", "family": "normal-email", "window": "review",
-    "channels": ["email"], "observations": ["reported_link_in_email", "email_authentication_failed", "independently_verified_organization"],
-    "label": "simulated_benign", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S011",
+    "family": "normal-email",
+    "window": "review",
+    "channels": [
+      "email"
+    ],
+    "observations": [
+      "reported_link_in_email",
+      "email_authentication_failed",
+      "independently_verified_organization"
+    ],
+    "label": "simulated_benign",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "Authentication failure can occur for legitimate forwarded messages."
   },
   {
-    "id": "S012", "family": "normal-retry", "window": "authentication",
-    "channels": ["notification"], "observations": ["repeated_authentication_prompts", "user_initiated_authentication"],
-    "label": "simulated_benign", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S012",
+    "family": "normal-retry",
+    "window": "authentication",
+    "channels": [
+      "notification"
+    ],
+    "observations": [
+      "repeated_authentication_prompts",
+      "user_initiated_authentication"
+    ],
+    "label": "simulated_benign",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "Expected retries are a hard negative for MFA-fatigue classifiers."
   },
   {
-    "id": "S013", "family": "unknown-caller", "window": "review",
-    "channels": ["call"], "observations": ["reported_voice_contact", "unrecognized_sender"],
-    "label": "insufficient_evidence", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S013",
+    "family": "unknown-caller",
+    "window": "review",
+    "channels": [
+      "call"
+    ],
+    "observations": [
+      "reported_voice_contact",
+      "unrecognized_sender"
+    ],
+    "label": "insufficient_evidence",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "No request or other evidence supplied; abstain."
   },
   {
-    "id": "S014", "family": "unknown-link", "window": "review",
-    "channels": ["sms"], "observations": ["reported_mobile_message", "reported_link"],
-    "label": "insufficient_evidence", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S014",
+    "family": "unknown-link",
+    "window": "review",
+    "channels": [
+      "sms"
+    ],
+    "observations": [
+      "reported_mobile_message",
+      "reported_link"
+    ],
+    "label": "insufficient_evidence",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "No verified link reputation or solicited information; abstain."
   },
   {
-    "id": "S015", "family": "unknown-cve", "window": "review",
-    "channels": ["web"], "observations": ["reported_link", "browser_version_unknown"],
-    "label": "insufficient_evidence", "pattern_candidates": [], "technique_candidates": [], "cve_candidates": [],
+    "id": "S015",
+    "family": "unknown-cve",
+    "window": "review",
+    "channels": [
+      "web"
+    ],
+    "observations": [
+      "reported_link",
+      "browser_version_unknown"
+    ],
+    "label": "insufficient_evidence",
+    "pattern_candidates": [],
+    "technique_candidates": [],
+    "cve_candidates": [],
     "decision_note": "No CVE association without a relevant affected product/version and incident evidence."
   }
 ]

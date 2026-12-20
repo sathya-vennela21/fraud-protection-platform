@@ -1,0 +1,29 @@
+name: Attack intelligence checks
+
+on:
+  pull_request:
+    paths:
+      - 'threat-intelligence/**'
+      - '.github/workflows/intelligence-freshness.yml'
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check offline consistency
+        run: |
+          python threat-intelligence/validate.py
+          python -m unittest discover -s threat-intelligence -p 'test_freshness.py'
+      - name: Check official references for drift
+        if: github.event_name != 'pull_request'
+        run: python threat-intelligence/check_freshness.py

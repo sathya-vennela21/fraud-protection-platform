@@ -251,5 +251,234 @@
     ],
     "evidence_limit": "Mobile message presence alone is not a phishing verdict.",
     "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1684",
+    "name": "Social Engineering",
+    "stix_id": "attack-pattern--41e4d77a-6275-4976-9e35-785985598519",
+    "modified": "2026-05-12T15:12:00.629Z",
+    "version": "1.0",
+    "tactics": [
+      "stealth"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Office Suite",
+      "SaaS",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1684",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--41e4d77a-6275-4976-9e35-785985598519.json",
+    "blob_sha": "35dfc62164dc0303446c38001c0ff9079ece1cef",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "unverified_request",
+      "sensitive_action_requested"
+    ],
+    "evidence_limit": "Social engineering is a candidate only; independent verification and context needed.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1684.001",
+    "name": "Impersonation",
+    "stix_id": "attack-pattern--cd92d2b8-ce43-4666-9472-f1b4b9f4f8be",
+    "modified": "2026-05-12T15:12:00.717Z",
+    "version": "1.0",
+    "tactics": [
+      "stealth"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Office Suite",
+      "SaaS",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1684/001",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--cd92d2b8-ce43-4666-9472-f1b4b9f4f8be.json",
+    "blob_sha": "4fe191ad8d02a7f1d1ddfeeeee52a38f5f60a942",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "claimed_identity",
+      "identity_verification_mismatch"
+    ],
+    "evidence_limit": "An unknown identity is not proof of impersonation.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1684.002",
+    "name": "Email Spoofing",
+    "stix_id": "attack-pattern--fcf5bccf-be7a-48ff-b7a7-8d6019279301",
+    "modified": "2026-11-03T19:27:41.389Z",
+    "version": "1.0",
+    "tactics": [
+      "stealth"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Office Suite",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1684/002",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--fcf5bccf-be7a-48ff-b7a7-8d6019279301.json",
+    "blob_sha": "67349eb431b5971eb192025847edc4ac2f148a92",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "email_authentication_failure",
+      "sender_identity_mismatch"
+    ],
+    "evidence_limit": "Email authentication failure can also result from forwarding or configuration.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1598",
+    "name": "Phishing for Information",
+    "stix_id": "attack-pattern--cca0ccb6-a068-4574-a722-b1556f86833a",
+    "modified": "2026-05-12T15:12:00.717Z",
+    "version": "1.4",
+    "tactics": [
+      "reconnaissance"
+    ],
+    "platforms": [
+      "PRE"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1598",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--cca0ccb6-a068-4574-a722-b1556f86833a.json",
+    "blob_sha": "dbf278786fd9b15e844e707ee20d8db8c758ed84",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "unexpected_sensitive_information_request"
+    ],
+    "evidence_limit": "Information-seeking requests differ from execution or initial-access evidence.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1598.001",
+    "name": "Spearphishing Service",
+    "stix_id": "attack-pattern--f870408c-b1cd-49c7-a5c7-0ef0fc496cc6",
+    "modified": "2025-10-24T17:49:38.182Z",
+    "version": "1.0",
+    "tactics": [
+      "reconnaissance"
+    ],
+    "platforms": [
+      "PRE"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1598/001",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--f870408c-b1cd-49c7-a5c7-0ef0fc496cc6.json",
+    "blob_sha": "e2ede6c14e1fec2bc97ab3fe53e70fa3277b90f3",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "messaging_service",
+      "unexpected_sensitive_information_request"
+    ],
+    "evidence_limit": "Communications alone do not establish attacker intent.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1598.002",
+    "name": "Spearphishing Attachment",
+    "stix_id": "attack-pattern--8982a661-d84c-48c0-b4ec-1db29c6cf3bc",
+    "modified": "2025-10-24T17:49:04.751Z",
+    "version": "1.2",
+    "tactics": [
+      "reconnaissance"
+    ],
+    "platforms": [
+      "PRE"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1598/002",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--8982a661-d84c-48c0-b4ec-1db29c6cf3bc.json",
+    "blob_sha": "f5dd4f7738c2fbdda4856be7878772ab911a0a31",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "attachment_present",
+      "unexpected_sensitive_information_request"
+    ],
+    "evidence_limit": "An attachment is not inherently malicious; never open to test.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1598.003",
+    "name": "Spearphishing Link",
+    "stix_id": "attack-pattern--2d3f5b3c-54ca-4f4d-bb1f-849346d31230",
+    "modified": "2026-05-12T15:12:00.624Z",
+    "version": "1.7",
+    "tactics": [
+      "reconnaissance"
+    ],
+    "platforms": [
+      "PRE"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1598/003",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--2d3f5b3c-54ca-4f4d-bb1f-849346d31230.json",
+    "blob_sha": "0550f51b891f5f7de9d8ea6fe8236efa6839d7fd",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "link_present",
+      "unexpected_sensitive_information_request"
+    ],
+    "evidence_limit": "Link presence alone is not evidence of phishing.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1598.004",
+    "name": "Spearphishing Voice",
+    "stix_id": "attack-pattern--6a5d222a-a7e0-4656-b110-782c33098289",
+    "modified": "2026-05-12T15:12:00.640Z",
+    "version": "1.0",
+    "tactics": [
+      "reconnaissance"
+    ],
+    "platforms": [
+      "PRE"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1598/004",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--6a5d222a-a7e0-4656-b110-782c33098289.json",
+    "blob_sha": "3a5a2d5d6d2ad929b783815cd7777fb0654184c5",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "call",
+      "unexpected_sensitive_information_request"
+    ],
+    "evidence_limit": "User-reported call content needs independent corroboration.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1657",
+    "name": "Financial Theft",
+    "stix_id": "attack-pattern--851e071f-208d-4c79-adc6-5974c85c78f3",
+    "modified": "2026-11-04T01:14:07.996Z",
+    "version": "1.2",
+    "tactics": [
+      "impact"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Office Suite",
+      "SaaS",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1657",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--851e071f-208d-4c79-adc6-5974c85c78f3.json",
+    "blob_sha": "e1484784b062de7a598aecbccf181cc072edf69d",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "reported_unauthorized_transaction"
+    ],
+    "evidence_limit": "Loss or an unrecognized charge requires independent confirmation; not a prospective feature.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
   }
 ]

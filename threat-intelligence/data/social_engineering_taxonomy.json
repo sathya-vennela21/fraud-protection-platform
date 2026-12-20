@@ -1,0 +1,167 @@
+{
+  "version": "0.1",
+  "reviewed_on": "2026-12-20",
+  "purpose": "Defensive observable evidence annotation for a future correlation model; separate from Day 1 UEM. No inferred victim personality, emotion or vulnerability.",
+  "state_values": [
+    "observed",
+    "observed_absent",
+    "unknown"
+  ],
+  "requirements": [
+    "Record evidence event references, source channel, event time and observation time; no private raw communications or actual secret values in research artifacts.",
+    "Use observed_absent only when available evidence was actually reviewed; default unknown.",
+    "Labels require independent adjudication; candidate techniques are not labels.",
+    "Technical metadata only when consented and visible; caller ID is not identity and phone/SMS sender IP/port normally unavailable.",
+    "Exclude future outcomes, source/incident identifiers, final verdict, synthetic generation metadata and adjudication notes from pre-harm predictors."
+  ],
+  "context_fields": {
+    "channels": [
+      "web",
+      "email",
+      "sms",
+      "call",
+      "notification",
+      "transaction",
+      "user_report"
+    ],
+    "language": [
+      "en",
+      "hi",
+      "te",
+      "hinglish",
+      "code_mixed",
+      "other",
+      "unknown"
+    ],
+    "requested_action_types": [
+      "information",
+      "authentication_approval",
+      "payment",
+      "remote_access",
+      "link_or_qr_interaction",
+      "other",
+      "none_observed",
+      "unknown"
+    ],
+    "sensitive_data_types": [
+      "otp",
+      "password",
+      "pin",
+      "card",
+      "identity_document",
+      "other",
+      "none_observed",
+      "unknown"
+    ],
+    "verification_status": [
+      "verified",
+      "contradicted",
+      "unverified",
+      "unknown"
+    ],
+    "source_visibility": [
+      "user_report",
+      "consented_content",
+      "authorized_metadata",
+      "trusted_provider",
+      "unknown"
+    ],
+    "outcome_label": [
+      "confirmed_fraud",
+      "confirmed_benign",
+      "unresolved"
+    ],
+    "evaluation_split": [
+      "train",
+      "validation",
+      "test",
+      "time_holdout"
+    ]
+  },
+  "feature_definitions": [
+    {
+      "id": "claimed_identity",
+      "observable_definition": "A sender claims a role or organization.",
+      "benign_counterexample": "Known merchant or verified support representative."
+    },
+    {
+      "id": "identity_mismatch",
+      "observable_definition": "Independent evidence contradicts the claimed identity.",
+      "benign_counterexample": "A genuine company uses an authorized third-party sender."
+    },
+    {
+      "id": "urgency_pressure",
+      "observable_definition": "Observed request imposes an unusual immediate deadline.",
+      "benign_counterexample": "Legitimate user-initiated appointment or expiring session."
+    },
+    {
+      "id": "threat_or_coercion",
+      "observable_definition": "Observed communication contains an explicit threat linked to requested action.",
+      "benign_counterexample": "Routine verified warning with an independent resolution route."
+    },
+    {
+      "id": "reward_or_scarcity",
+      "observable_definition": "Communication offers a reward or claims limited availability.",
+      "benign_counterexample": "Independently verified promotion."
+    },
+    {
+      "id": "secrecy_request",
+      "observable_definition": "Observed request discourages independent verification or trusted assistance.",
+      "benign_counterexample": "Legitimate confidential handling with an independent verification route."
+    },
+    {
+      "id": "trust_or_social_proof_claim",
+      "observable_definition": "Communication claims credentials, endorsement or prior relationship.",
+      "benign_counterexample": "Verified credentials or genuine recommendation."
+    },
+    {
+      "id": "unexpected_sensitive_request",
+      "observable_definition": "Unexpected request for sensitive information; record category only.",
+      "benign_counterexample": "Expected identity verification through an independently verified official channel."
+    },
+    {
+      "id": "unexpected_remote_access_request",
+      "observable_definition": "Unexpected request for screen sharing or remote control permission.",
+      "benign_counterexample": "Verified user-initiated technical support."
+    },
+    {
+      "id": "unexpected_payment_request",
+      "observable_definition": "Unexpected request for money, payment approval or changed payment destination.",
+      "benign_counterexample": "Expected invoice independently confirmed by the user."
+    },
+    {
+      "id": "link_or_qr_present",
+      "observable_definition": "A link or QR is present in the available evidence.",
+      "benign_counterexample": "Expected booking confirmation."
+    },
+    {
+      "id": "email_authentication_anomaly",
+      "observable_definition": "Authorized mail headers show sender authentication anomaly.",
+      "benign_counterexample": "Forwarding or mailing-list modification."
+    },
+    {
+      "id": "cross_channel_entity_match",
+      "observable_definition": "A privacy-preserving identifier matches independently observed events.",
+      "benign_counterexample": "Legitimate merchant sends an SMS and calls."
+    },
+    {
+      "id": "unexpected_authentication_prompt",
+      "observable_definition": "User confirms an authentication prompt was not initiated by them.",
+      "benign_counterexample": "Expected sign-in prompt or retry."
+    },
+    {
+      "id": "independently_verified_context",
+      "observable_definition": "User or trusted provider confirms an independently sourced identity or action.",
+      "benign_counterexample": "Positive verification reduces uncertainty but cannot guarantee overall safety."
+    }
+  ],
+  "reference_ids": [
+    "attack_stix",
+    "capec",
+    "ftc_scam_signals",
+    "rbi_be_aware",
+    "i4c_digital_arrest",
+    "certin_ai_awareness"
+  ],
+  "notes": "Every individual signal is probabilistic; do not infer fraud from urgency, phone number, accent, language, IP or missing evidence. Cross-channel matches need quality and time context. Outcomes are separate from early detection features."
+}

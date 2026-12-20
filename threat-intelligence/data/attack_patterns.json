@@ -62,5 +62,136 @@
       "T1660"
     ],
     "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-415",
+    "name": "Pretexting via Phone",
+    "abstraction": "Detailed",
+    "status": "Draft",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/415.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1598.004",
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-416",
+    "name": "Manipulate Human Behavior",
+    "abstraction": "Meta",
+    "status": "Stable",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/416.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-417",
+    "name": "Influence Perception",
+    "abstraction": "Standard",
+    "status": "Stable",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/417.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-418",
+    "name": "Influence Perception of Reciprocation",
+    "abstraction": "Detailed",
+    "status": "Draft",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/418.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-420",
+    "name": "Influence Perception of Scarcity",
+    "abstraction": "Detailed",
+    "status": "Stable",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/420.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-421",
+    "name": "Influence Perception of Authority",
+    "abstraction": "Detailed",
+    "status": "Stable",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/421.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-422",
+    "name": "Influence Perception of Commitment and Consistency",
+    "abstraction": "Detailed",
+    "status": "Stable",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/422.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-423",
+    "name": "Influence Perception of Liking",
+    "abstraction": "Detailed",
+    "status": "Stable",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/423.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-424",
+    "name": "Influence Perception of Consensus or Social Proof",
+    "abstraction": "Detailed",
+    "status": "Draft",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/424.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-425",
+    "name": "Target Influence via Framing",
+    "abstraction": "Standard",
+    "status": "Draft",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/425.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1684"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
   }
 ]

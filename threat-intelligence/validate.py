@@ -63,7 +63,17 @@ def validate():
         if s["label"] != "simulated_fraud":
             assert not s["pattern_candidates"] and not s["technique_candidates"]
     sources = read("training_source_registry.json")["sources"]
-    unique(sources, "id", r"[a-z0-9_]+")
+    source_ids = unique(sources, "id", r"[a-z0-9_]+")
+    social = read("social_engineering_taxonomy.json")
+    feature_ids = unique(social["feature_definitions"], "id", r"[a-z0-9_]+")
+    assert len(feature_ids) == 15
+    assert set(social["reference_ids"]) <= source_ids
+    assert set(social["state_values"]) == {"observed", "observed_absent", "unknown"}
+    assert all(f["observable_definition"] and f["benign_counterexample"] for f in social["feature_definitions"])
+    assert set(social["context_fields"]["outcome_label"]) == {"confirmed_fraud", "confirmed_benign", "unresolved"}
+    assert {"T1684", "T1684.001", "T1684.002", "T1598", "T1598.004", "T1657"} <= tech_ids
+    assert {"CAPEC-415", "CAPEC-416", "CAPEC-417", "CAPEC-420", "CAPEC-421"} <= pattern_ids
+    print(f"PASS: {len(feature_ids)} defensive social-engineering annotation definitions and source references")
     research = DATA / "research_sample"
     provenance = json.loads((research / "research_provenance.json").read_text(encoding="utf-8"))
     for kind, filename, label_column in [("url", "url_features.csv", "label_phishing"), ("sms", "sms_features.csv", "label_spam")]:
