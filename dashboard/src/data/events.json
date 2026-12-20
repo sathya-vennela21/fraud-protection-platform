@@ -1,0 +1,358 @@
+[
+  {
+    "schema_version": "1.0",
+    "event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+    "event_type": "web",
+    "source": {
+      "application": "Demo Browser",
+      "entry_point": "browser",
+      "channel": "web",
+      "url": "https://rental.example"
+    },
+    "occurred_at": "2026-12-20T04:30:00Z",
+    "occurrence_offset": "+0530",
+    "captured_at": null,
+    "ingested_at": "2026-12-20T04:30:02Z",
+    "network": [
+      {
+        "role": "website_host",
+        "ip": "192.0.2.12",
+        "port": 443,
+        "protocol": "https",
+        "observed_at": null,
+        "origin": "synthetic_fixture"
+      }
+    ],
+    "context": {
+      "claimed_organisation": "Demo Rental",
+      "requested_action": "make_payment",
+      "sensitive_info_shared": "unknown",
+      "sanitised_summary": null
+    },
+    "indicators": [
+      {
+        "kind": "url_origin",
+        "value": "https://rental.example",
+        "field_path": "source.url",
+        "provenance": "derived_from_report",
+        "role": null
+      },
+      {
+        "kind": "domain",
+        "value": "rental.example",
+        "field_path": "source.url",
+        "provenance": "derived_from_report",
+        "role": null
+      },
+      {
+        "kind": "ip",
+        "value": "192.0.2.12",
+        "field_path": "network[0].ip",
+        "provenance": "reported",
+        "role": "website_host"
+      },
+      {
+        "kind": "organisation",
+        "value": "Demo Rental",
+        "field_path": "context.claimed_organisation",
+        "provenance": "reported",
+        "role": null
+      }
+    ],
+    "collection_method": "synthetic_fixture",
+    "verification_status": "unverified",
+    "consent_to_store": true,
+    "risk_score": null,
+    "incident_id": null,
+    "related_event_ids": []
+  },
+  {
+    "schema_version": "1.0",
+    "event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+    "event_type": "email",
+    "source": {
+      "application": null,
+      "entry_point": "email_inbox",
+      "channel": "email",
+      "sender_email": "support@rental.example",
+      "reply_to": "help@rental.example",
+      "message_id": null,
+      "links": [
+        "https://rental.example"
+      ],
+      "spf": "fail",
+      "dkim": null,
+      "dmarc": null
+    },
+    "occurred_at": "2026-12-20T04:33:00Z",
+    "occurrence_offset": "+0530",
+    "captured_at": null,
+    "ingested_at": "2026-12-20T04:33:02Z",
+    "network": [
+      {
+        "role": "mail_relay",
+        "ip": "2001:db8::5",
+        "port": null,
+        "protocol": "unknown",
+        "observed_at": null,
+        "origin": "synthetic_fixture"
+      }
+    ],
+    "context": {
+      "claimed_organisation": null,
+      "requested_action": "unknown",
+      "sensitive_info_shared": "unknown",
+      "sanitised_summary": null
+    },
+    "indicators": [
+      {
+        "kind": "email",
+        "value": "support@rental.example",
+        "field_path": "source.sender_email",
+        "provenance": "reported",
+        "role": "sender"
+      },
+      {
+        "kind": "email",
+        "value": "help@rental.example",
+        "field_path": "source.reply_to",
+        "provenance": "reported",
+        "role": "reply_to"
+      },
+      {
+        "kind": "url_origin",
+        "value": "https://rental.example",
+        "field_path": "source.links[0]",
+        "provenance": "derived_from_report",
+        "role": null
+      },
+      {
+        "kind": "domain",
+        "value": "rental.example",
+        "field_path": "source.links[0]",
+        "provenance": "derived_from_report",
+        "role": null
+      },
+      {
+        "kind": "ip",
+        "value": "2001:db8::5",
+        "field_path": "network[0].ip",
+        "provenance": "reported",
+        "role": "mail_relay"
+      }
+    ],
+    "collection_method": "synthetic_fixture",
+    "verification_status": "unverified",
+    "consent_to_store": true,
+    "risk_score": null,
+    "incident_id": null,
+    "related_event_ids": []
+  },
+  {
+    "schema_version": "1.0",
+    "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+    "event_type": "call",
+    "source": {
+      "application": null,
+      "entry_point": "call_interface",
+      "channel": "call",
+      "caller_number": "+12025550101",
+      "direction": "incoming",
+      "duration_seconds": 120
+    },
+    "occurred_at": "2026-12-20T04:35:00Z",
+    "occurrence_offset": "+0530",
+    "captured_at": null,
+    "ingested_at": "2026-12-20T04:35:02Z",
+    "network": [],
+    "context": {
+      "claimed_organisation": "Demo Rental",
+      "requested_action": "share_otp",
+      "sensitive_info_shared": "unknown",
+      "sanitised_summary": null
+    },
+    "indicators": [
+      {
+        "kind": "phone",
+        "value": "+12025550101",
+        "field_path": "source.caller_number",
+        "provenance": "reported",
+        "role": "caller"
+      },
+      {
+        "kind": "organisation",
+        "value": "Demo Rental",
+        "field_path": "context.claimed_organisation",
+        "provenance": "reported",
+        "role": null
+      }
+    ],
+    "collection_method": "synthetic_fixture",
+    "verification_status": "unverified",
+    "consent_to_store": true,
+    "risk_score": null,
+    "incident_id": null,
+    "related_event_ids": []
+  },
+  {
+    "schema_version": "1.0",
+    "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+    "event_type": "sms",
+    "source": {
+      "application": null,
+      "entry_point": "sms_inbox",
+      "channel": "sms",
+      "sender_id": "+12025550101",
+      "links": [
+        "https://rental.example"
+      ]
+    },
+    "occurred_at": "2026-12-20T04:38:00Z",
+    "occurrence_offset": "+0530",
+    "captured_at": null,
+    "ingested_at": "2026-12-20T04:38:02Z",
+    "network": [],
+    "context": {
+      "claimed_organisation": "Demo Rental",
+      "requested_action": "share_otp",
+      "sensitive_info_shared": "unknown",
+      "sanitised_summary": "Reported message requested payment verification."
+    },
+    "indicators": [
+      {
+        "kind": "sender_id",
+        "value": "+12025550101",
+        "field_path": "source.sender_id",
+        "provenance": "reported",
+        "role": "sms_sender"
+      },
+      {
+        "kind": "phone",
+        "value": "+12025550101",
+        "field_path": "source.sender_id",
+        "provenance": "derived_from_report",
+        "role": "sms_sender"
+      },
+      {
+        "kind": "url_origin",
+        "value": "https://rental.example",
+        "field_path": "source.links[0]",
+        "provenance": "derived_from_report",
+        "role": null
+      },
+      {
+        "kind": "domain",
+        "value": "rental.example",
+        "field_path": "source.links[0]",
+        "provenance": "derived_from_report",
+        "role": null
+      },
+      {
+        "kind": "organisation",
+        "value": "Demo Rental",
+        "field_path": "context.claimed_organisation",
+        "provenance": "reported",
+        "role": null
+      }
+    ],
+    "collection_method": "synthetic_fixture",
+    "verification_status": "unverified",
+    "consent_to_store": true,
+    "risk_score": null,
+    "incident_id": null,
+    "related_event_ids": []
+  },
+  {
+    "schema_version": "1.0",
+    "event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+    "event_type": "notification",
+    "source": {
+      "application": null,
+      "entry_point": "notification",
+      "channel": "notification",
+      "package_name": "example.demo",
+      "link": "https://rental.example"
+    },
+    "occurred_at": "2026-12-20T04:40:00Z",
+    "occurrence_offset": "+0530",
+    "captured_at": null,
+    "ingested_at": "2026-12-20T04:40:02Z",
+    "network": [],
+    "context": {
+      "claimed_organisation": null,
+      "requested_action": "unknown",
+      "sensitive_info_shared": "unknown",
+      "sanitised_summary": null
+    },
+    "indicators": [
+      {
+        "kind": "app_package",
+        "value": "example.demo",
+        "field_path": "source.package_name",
+        "provenance": "reported",
+        "role": null
+      },
+      {
+        "kind": "url_origin",
+        "value": "https://rental.example",
+        "field_path": "source.link",
+        "provenance": "derived_from_report",
+        "role": null
+      },
+      {
+        "kind": "domain",
+        "value": "rental.example",
+        "field_path": "source.link",
+        "provenance": "derived_from_report",
+        "role": null
+      }
+    ],
+    "collection_method": "synthetic_fixture",
+    "verification_status": "unverified",
+    "consent_to_store": true,
+    "risk_score": null,
+    "incident_id": null,
+    "related_event_ids": []
+  },
+  {
+    "schema_version": "1.0",
+    "event_id": "bee7638d-6171-59f8-bd27-87a16f2258e0",
+    "event_type": "transaction",
+    "source": {
+      "application": null,
+      "entry_point": "payment_app",
+      "channel": "transaction",
+      "merchant": "Demo Merchant",
+      "amount_minor": 150000,
+      "currency": "INR",
+      "masked_reference": "****1234",
+      "status": "reported"
+    },
+    "occurred_at": "2026-12-20T04:42:00Z",
+    "occurrence_offset": "+0530",
+    "captured_at": null,
+    "ingested_at": "2026-12-20T04:42:02Z",
+    "network": [],
+    "context": {
+      "claimed_organisation": null,
+      "requested_action": "unknown",
+      "sensitive_info_shared": "otp",
+      "sanitised_summary": null
+    },
+    "indicators": [
+      {
+        "kind": "merchant",
+        "value": "Demo Merchant",
+        "field_path": "source.merchant",
+        "provenance": "reported",
+        "role": null
+      }
+    ],
+    "collection_method": "synthetic_fixture",
+    "verification_status": "unverified",
+    "consent_to_store": true,
+    "risk_score": null,
+    "incident_id": null,
+    "related_event_ids": []
+  }
+]

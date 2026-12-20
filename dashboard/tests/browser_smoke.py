@@ -1,0 +1,44 @@
+"""Optional local browser acceptance check. Run against the Vite dev server."""
+import os
+from playwright.sync_api import sync_playwright
+
+url = os.getenv("DASHBOARD_URL", "http://127.0.0.1:4173").rstrip("/")
+executable = os.getenv("CHROMIUM_EXECUTABLE")
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True, executable_path=executable)
+    page = browser.new_page(viewport={"width": 1440, "height": 1000})
+    errors, outside = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda req: outside.append(req.url) if not req.url.startswith(url + "/") else None)
+    page.goto(url + "/", wait_until="networkidle")
+    page.get_by_role("heading", name="Event overview", exact=True).wait_for()
+    assert page.locator(".event-row").count() == 6
+    assert page.locator(".detail-panel").get_by_text("192.0.2.12", exact=True).count() >= 1
+    assert page.locator(".detail-panel").get_by_text("Not assessed", exact=True).count() == 1
+
+    page.get_by_role("button", name="SMS 1 event").click()
+    assert page.locator(".event-row").count() == 1
+    assert page.locator(".detail-panel").get_by_role("heading", name="SMS report").count() == 1
+    page.get_by_role("button", name="Reset", exact=True).click()
+    page.get_by_role("searchbox").fill("rental.example")
+    assert page.locator(".event-row").count() == 4
+    page.get_by_label("Sort by occurrence time").select_option("newest")
+    assert "Notification report" in page.locator(".event-row").first.inner_text()
+    page.get_by_role("searchbox").fill("no-match-123")
+    assert page.get_by_text("No matching events").count() == 1
+    page.get_by_role("button", name="Reset filters").click()
+    page.get_by_role("button", name="Demo data only").click()
+    assert page.get_by_role("dialog").is_visible()
+    page.get_by_role("button", name="Got it").click()
+    assert not page.get_by_role("dialog").is_visible()
+    assert page.locator("a:not([href^='#'])").count() == 0
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.reload(wait_until="networkidle")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "horizontal overflow"
+    page.get_by_role("button", name="Call 1 event").click()
+    assert page.locator(".detail-panel").get_by_role("heading", name="Call report").count() == 1
+    assert not outside, outside
+    assert not errors, errors
+    print("Browser smoke passed: event data, filters, search/sort, selection, empty/reset, privacy dialog, no external URLs or page errors, mobile layout.")
+    browser.close()
