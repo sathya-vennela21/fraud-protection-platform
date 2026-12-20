@@ -1,0 +1,134 @@
+name: Day 1 engineering checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: day1-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.paths.outputs.backend }}
+      dashboard: ${{ steps.paths.outputs.dashboard }}
+      database: ${{ steps.paths.outputs.database }}
+      android: ${{ steps.paths.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: paths
+        name: Detect merged workstreams
+        shell: bash
+        run: |
+          for pair in "backend:backend/app/main.py" "dashboard:dashboard/package-lock.json" "database:database/migrations/001_uem_v1.sql" "android:android/app/build.gradle.kts"; do
+            name="${pair%%:*}"
+            path="${pair#*:}"
+            if [ -f "$path" ]; then
+              echo "$name=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$name=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::$name is not present in this branch yet; checks begin once its PR is merged."
+            fi
+          done
+
+  backend:
+    needs: scope
+    if: needs.scope.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install and run acceptance suite
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+
+  dashboard:
+    needs: scope
+    if: needs.scope.outputs.dashboard == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  database:
+    needs: scope
+    if: needs.scope.outputs.database == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-dummy
+          POSTGRES_DB: fraud_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fraud_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: fraud_ci
+      PGUSER: postgres
+      PGPASSWORD: ci-only-dummy
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure PostgreSQL client is installed
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Apply migration and verify database constraints
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f database/migrations/001_uem_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/tests/acceptance.sql
+
+  android:
+    needs: scope
+    if: needs.scope.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK components
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Unit test and assemble debug APK
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
