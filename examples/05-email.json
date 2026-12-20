@@ -1,0 +1,22 @@
+{
+  "source": {
+    "channel": "email",
+    "sender_email": "support@rental.example",
+    "reply_to": "help@rental.example",
+    "spf": "fail",
+    "links": [
+      "https://rental.example"
+    ],
+    "entry_point": "email_inbox"
+  },
+  "occurred_at": "2026-12-20T10:03:00+05:30",
+  "network": [
+    {
+      "role": "mail_relay",
+      "ip": "2001:db8::5",
+      "origin": "synthetic_fixture"
+    }
+  ],
+  "collection_method": "synthetic_fixture",
+  "consent_to_store": true
+}

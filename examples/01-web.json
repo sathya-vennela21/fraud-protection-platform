@@ -1,0 +1,24 @@
+{
+  "source": {
+    "channel": "web",
+    "url": "https://rental.example/booking?ref=DEMO",
+    "application": "Demo Browser",
+    "entry_point": "browser"
+  },
+  "occurred_at": "2026-12-20T10:00:00+05:30",
+  "network": [
+    {
+      "role": "website_host",
+      "ip": "192.0.2.12",
+      "port": 443,
+      "protocol": "https",
+      "origin": "synthetic_fixture"
+    }
+  ],
+  "context": {
+    "claimed_organisation": "Demo Rental",
+    "requested_action": "make_payment"
+  },
+  "collection_method": "synthetic_fixture",
+  "consent_to_store": true
+}

@@ -1,0 +1,16 @@
+{
+  "source": {
+    "channel": "call",
+    "caller_number": "+12025550101",
+    "direction": "incoming",
+    "duration_seconds": 120,
+    "entry_point": "call_interface"
+  },
+  "occurred_at": "2026-12-20T10:05:00+05:30",
+  "context": {
+    "claimed_organisation": "Demo Rental",
+    "requested_action": "share_otp"
+  },
+  "collection_method": "synthetic_fixture",
+  "consent_to_store": true
+}
