@@ -1,0 +1,11 @@
+{
+  "catalog_version": "2026.12.18",
+  "released_at": "2026-12-18T19:46:51.5617Z",
+  "count": 1861,
+  "blob_sha": "c74f4c64874ba29b1c55ae2caff7549de368554f",
+  "download_url": "https://github.com/cisagov/kev-data/blob/develop/known_exploited_vulnerabilities.json",
+  "source": "CISA KEV official mirror",
+  "retrieved_on": "2026-12-20",
+  "projection": "CVE identifier and date added only; not exploit evidence for an individual incident.",
+  "source_url": "https://github.com/cisagov/kev-data/blob/develop/known_exploited_vulnerabilities.json"
+}

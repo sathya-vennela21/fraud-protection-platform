@@ -1,0 +1,95 @@
+{
+  "registry_version": "0.1",
+  "reviewed_on": "2026-12-20",
+  "sources": [
+    {
+      "id": "attack_stix",
+      "category": "reference_intelligence",
+      "publisher": "MITRE",
+      "url": "https://attack.mitre.org/resources/attack-data-and-tools/",
+      "format": "STIX 2.0/2.1 JSON",
+      "terms": "https://attack.mitre.org/resources/legal-and-branding/terms-of-use/",
+      "status": "selected_records_imported"
+    },
+    {
+      "id": "capec",
+      "category": "reference_intelligence",
+      "publisher": "MITRE",
+      "url": "https://capec.mitre.org/data/downloads",
+      "format": "XML/CSV",
+      "terms": "https://capec.mitre.org/about/termsofuse.html",
+      "status": "selected_reference_metadata_imported",
+      "published_patterns": 559
+    },
+    {
+      "id": "cve_list",
+      "category": "vulnerability_metadata",
+      "publisher": "CVE Program",
+      "url": "https://www.cve.org/Downloads",
+      "format": "CVE JSON",
+      "terms": "https://www.cve.org/Legal/TermsOfUse",
+      "status": "three_published_records_imported"
+    },
+    {
+      "id": "nvd",
+      "category": "vulnerability_enrichment",
+      "publisher": "NIST",
+      "url": "https://nvd.nist.gov/developers/vulnerabilities",
+      "format": "JSON API",
+      "status": "identified_not_ingested"
+    },
+    {
+      "id": "cisa_kev",
+      "category": "vulnerability_prioritization",
+      "publisher": "CISA",
+      "url": "https://github.com/cisagov/kev-data",
+      "format": "JSON/CSV",
+      "status": "full_id_date_index_imported",
+      "snapshot_count": 1861
+    },
+    {
+      "id": "uci_phiusiil",
+      "category": "labeled_single_channel_research",
+      "publisher": "UCI Machine Learning Repository",
+      "url": "https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset",
+      "status": "downloaded_and_feature_sample_prepared",
+      "published_rows": 235795,
+      "labels": "1 legitimate URL; 0 phishing URL",
+      "limitations": "Historical source dataset; raw URLs not committed or opened. Use only features available at prediction time; avoid domain overlap and label leakage; check attribution and terms before use.",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Prasad, A. & Chandra, S. (2024). PhiUSIIL Phishing URL (Website). UCI Machine Learning Repository. DOI 10.1016/j.cose.2023.103545",
+      "class_counts": {
+        "legitimate": 134850,
+        "phishing": 100945
+      },
+      "processed_rows": 235795,
+      "prepared_origin_rows": 235785,
+      "excluded_invalid_origins": 10,
+      "committed_feature_rows": 1000,
+      "archive_url": "https://archive.ics.uci.edu/static/public/967/phiusiil%2Bphishing%2Burl%2Bdataset.zip"
+    },
+    {
+      "id": "uci_sms_spam",
+      "category": "labeled_single_channel_research",
+      "publisher": "UCI Machine Learning Repository",
+      "url": "https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection",
+      "status": "downloaded_and_feature_sample_prepared",
+      "published_rows": 5574,
+      "labels": "ham/spam, not fraud",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "limitations": "Historical corpus, may contain contact details; sanitize private data and keep spam distinct from verified fraud.",
+      "attribution": "Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection. UCI Machine Learning Repository. DOI 10.24432/C5CC84",
+      "processed_rows": 5574,
+      "committed_feature_rows": 1000,
+      "archive_url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip"
+    },
+    {
+      "id": "phishtank",
+      "category": "indicator_reputation",
+      "publisher": "PhishTank",
+      "url": "https://phishtank.org/developer_info.php",
+      "status": "identified_not_ingested",
+      "limitations": "Check rate limits, terms and API key requirements. Store normalized indicators with observation timestamps, never visit URLs."
+    }
+  ]
+}

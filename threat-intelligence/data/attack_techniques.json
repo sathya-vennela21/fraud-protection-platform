@@ -1,0 +1,255 @@
+[
+  {
+    "domain": "enterprise",
+    "id": "T1078",
+    "name": "Valid Accounts",
+    "stix_id": "attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81",
+    "modified": "2026-05-12T15:12:00.707Z",
+    "version": "3.0",
+    "tactics": [
+      "stealth",
+      "persistence",
+      "privilege-escalation",
+      "initial-access"
+    ],
+    "platforms": [
+      "Containers",
+      "ESXi",
+      "IaaS",
+      "Identity Provider",
+      "Linux",
+      "macOS",
+      "Network Devices",
+      "Office Suite",
+      "SaaS",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1078",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81.json",
+    "blob_sha": "ed097028a3b6ee5c8fc4bf0100d46e9e3a76ace6",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "unrecognized_authenticated_activity",
+      "independent_account_audit_evidence"
+    ],
+    "evidence_limit": "A payment alert alone does not establish use of a valid account by an adversary.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1111",
+    "name": "Multi-Factor Authentication Interception",
+    "stix_id": "attack-pattern--dd43c543-bb85-4a6f-aa6e-160d90d06a49",
+    "modified": "2026-11-04T00:28:25.581Z",
+    "version": "2.1",
+    "tactics": [
+      "credential-access"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1111",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--dd43c543-bb85-4a6f-aa6e-160d90d06a49.json",
+    "blob_sha": "4822da3d1d45a6efb1cf75a881b30090f10fa72a",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "user_reported_otp_disclosure",
+      "unexpected_authentication_activity"
+    ],
+    "evidence_limit": "A request for an OTP is not proof that authentication data was intercepted or reused.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1204.001",
+    "name": "Malicious Link",
+    "stix_id": "attack-pattern--ef67e13e-5598-4adc-bdb2-998225874fa9",
+    "modified": "2026-09-11T19:19:57.658Z",
+    "version": "1.2",
+    "tactics": [
+      "execution"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1204/001",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--ef67e13e-5598-4adc-bdb2-998225874fa9.json",
+    "blob_sha": "fa05114e4f3cefb7c0cc952262dd4c808df42d37",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "user_reported_link_opened",
+      "independent_malicious_link_evidence"
+    ],
+    "evidence_limit": "A click does not prove code execution or device compromise.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "mobile",
+    "id": "T1417.002",
+    "name": "GUI Input Capture",
+    "stix_id": "attack-pattern--4c58b7c6-a839-4789-bda9-9de33e4d4512",
+    "modified": "2026-05-12T15:12:00.630Z",
+    "version": "1.1",
+    "tactics": [
+      "credential-access",
+      "collection"
+    ],
+    "platforms": [
+      "Android",
+      "iOS"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1417/002",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/mobile-attack/attack-pattern/attack-pattern--4c58b7c6-a839-4789-bda9-9de33e4d4512.json",
+    "blob_sha": "33eae0179144ef8c50cacf24acc3f94691c1cafb",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "user_reported_suspicious_prompt",
+      "authorized_device_security_evidence"
+    ],
+    "evidence_limit": "A suspicious app prompt alone does not prove capture; device telemetry must be authorized and available.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "mobile",
+    "id": "T1451",
+    "name": "SIM Card Swap",
+    "stix_id": "attack-pattern--a64a820a-cb21-471f-920c-506a2ff04fa5",
+    "modified": "2025-02-12T16:26:38.632Z",
+    "version": "2.0",
+    "tactics": [
+      "initial-access"
+    ],
+    "platforms": [
+      "Android",
+      "iOS"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1451",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/mobile-attack/attack-pattern/attack-pattern--a64a820a-cb21-471f-920c-506a2ff04fa5.json",
+    "blob_sha": "d91de8d25a6339edbd20603735cfd98470bfbee6",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "reported_unexpected_service_loss",
+      "carrier_confirmed_sim_change"
+    ],
+    "evidence_limit": "Loss of signal alone is insufficient; trusted carrier confirmation is important.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1566.002",
+    "name": "Spearphishing Link",
+    "stix_id": "attack-pattern--2b742742-28c3-4e1b-bab7-8350d6300fa7",
+    "modified": "2026-11-04T03:26:48.906Z",
+    "version": "2.8",
+    "tactics": [
+      "initial-access"
+    ],
+    "platforms": [
+      "Identity Provider",
+      "Linux",
+      "macOS",
+      "Office Suite",
+      "SaaS",
+      "Windows"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1566/002",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--2b742742-28c3-4e1b-bab7-8350d6300fa7.json",
+    "blob_sha": "1af7382efad4576377e4399845a18b24ddc527b2",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "reported_link_in_email",
+      "suspected_impersonation",
+      "user_reported_sensitive_request"
+    ],
+    "evidence_limit": "An email URL by itself is not phishing, and ATT&CK scope requires targeted phishing context.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1566.004",
+    "name": "Spearphishing Voice",
+    "tactics": [
+      "initial-access"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Windows",
+      "Identity Provider"
+    ],
+    "version": "1.2",
+    "modified": "2026-05-12T15:12:00.711Z",
+    "stix_id": "attack-pattern--bb5e59c4-abe7-40c7-8196-e373cb1e5974",
+    "source_url": "https://attack.mitre.org/techniques/T1566/004",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--bb5e59c4-abe7-40c7-8196-e373cb1e5974.json",
+    "blob_sha": "f90fffa33e45d30c5ece0cc88158d098d3cb054f",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "reported_voice_contact",
+      "user_reported_sensitive_request",
+      "suspected_impersonation"
+    ],
+    "evidence_limit": "A phone number alone cannot establish malicious intent; call content or user account is needed.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "enterprise",
+    "id": "T1621",
+    "name": "Multi-Factor Authentication Request Generation",
+    "stix_id": "attack-pattern--954a1639-f2d6-407d-aef3-4917622ca493",
+    "modified": "2025-10-24T17:49:07.399Z",
+    "version": "1.2",
+    "tactics": [
+      "credential-access"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS",
+      "IaaS",
+      "SaaS",
+      "Office Suite",
+      "Identity Provider"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1621",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/enterprise-attack/attack-pattern/attack-pattern--954a1639-f2d6-407d-aef3-4917622ca493.json",
+    "blob_sha": "b351b6244336d7c83381958277355d514a25fc88",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "unexpected_authentication_activity",
+      "repeated_authentication_prompts"
+    ],
+    "evidence_limit": "Repeated prompts can result from legitimate retries; require unexpected activity or identity-provider evidence.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  },
+  {
+    "domain": "mobile",
+    "id": "T1660",
+    "name": "Phishing",
+    "stix_id": "attack-pattern--defc1257-4db1-4fb3-8ef5-bb77f63146df",
+    "modified": "2026-05-12T15:12:00.722Z",
+    "version": "1.2",
+    "tactics": [
+      "initial-access"
+    ],
+    "platforms": [
+      "Android",
+      "iOS"
+    ],
+    "source_url": "https://attack.mitre.org/techniques/T1660",
+    "source_record": "https://github.com/mitre/cti/blob/e79c7c53d13c08cc21ba3ad77d4f8f49bf64ff07/mobile-attack/attack-pattern/attack-pattern--defc1257-4db1-4fb3-8ef5-bb77f63146df.json",
+    "blob_sha": "dd60ce1fee409fa51c9595fab6497a5a5fbee9bf",
+    "source_kind": "official_stix_record",
+    "observed_signal_hints": [
+      "reported_mobile_message",
+      "reported_link",
+      "user_reported_sensitive_request"
+    ],
+    "evidence_limit": "Mobile message presence alone is not a phishing verdict.",
+    "hints_origin": "project_authored_candidate_mapping_not_official_mitre_mapping"
+  }
+]

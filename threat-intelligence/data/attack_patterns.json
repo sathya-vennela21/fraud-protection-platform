@@ -1,0 +1,66 @@
+[
+  {
+    "id": "CAPEC-98",
+    "name": "Phishing",
+    "abstraction": "Standard",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/98.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1566.002",
+      "T1566.004",
+      "T1660"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-163",
+    "name": "Spear Phishing",
+    "abstraction": "Standard",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/163.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1566.002"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-164",
+    "name": "Mobile Phishing",
+    "abstraction": "Detailed",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/164.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1660"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-407",
+    "name": "Pretexting",
+    "abstraction": "Standard",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/407.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1566.004"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  },
+  {
+    "id": "CAPEC-151",
+    "name": "Identity Spoofing",
+    "abstraction": "Meta",
+    "catalog_version": "3.9",
+    "source_url": "https://capec.mitre.org/data/definitions/151.html",
+    "source_kind": "official_capec_reference",
+    "candidate_techniques": [
+      "T1566.002",
+      "T1566.004",
+      "T1660"
+    ],
+    "mapping_origin": "project_authored_related_candidates_not_authoritative_crosswalk"
+  }
+]

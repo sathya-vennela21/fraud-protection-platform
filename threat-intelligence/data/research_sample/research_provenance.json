@@ -1,0 +1,52 @@
+{
+  "version": "0.1",
+  "source_urls": [
+    "https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset",
+    "https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection"
+  ],
+  "license": "CC BY 4.0; see source registry for attribution",
+  "per_class_limit": 500,
+  "url": {
+    "accepted_label_counts": {
+      "0": 134850,
+      "1": 100935
+    },
+    "output_label_counts": {
+      "0": 500,
+      "1": 500
+    },
+    "output_rows": 1000,
+    "output_sha256": "0134e23a67c39bcb085fce19e15e2fcf05966bc067c9e6d019fb718e315cb398",
+    "source_label_counts": {
+      "1": 134850,
+      "0": 100945
+    },
+    "excluded": {
+      "invalid_origin": 10
+    },
+    "archive_sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
+    "label_mapping": "0=legitimate, 1=phishing; source UCI mapping reversed",
+    "grouping": "Exact hostname only; not a feature; registrable-domain/campaign grouping needed before evaluation"
+  },
+  "sms": {
+    "accepted_label_counts": {
+      "0": 4827,
+      "1": 747
+    },
+    "output_label_counts": {
+      "0": 500,
+      "1": 500
+    },
+    "output_rows": 1000,
+    "output_sha256": "31e96620c4a6aa2bbbd45aabdb8f5f6cf2717bd55bb761a3950b79c398007642",
+    "source_label_counts": {
+      "ham": 4827,
+      "spam": 747
+    },
+    "excluded": {},
+    "archive_sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+    "label_mapping": "0=ham, 1=spam (NOT verified fraud)",
+    "grouping": "Exact normalized message template only; not a feature; near-duplicate/campaign grouping needed before evaluation"
+  },
+  "note": "Prepared from actual historical research records, not current IOC or verified multichannel fraud labels. No raw URL or message text in output. Balanced sample is not representative prevalence."
+}
