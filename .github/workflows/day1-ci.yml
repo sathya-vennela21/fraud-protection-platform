@@ -61,7 +61,7 @@ jobs:
   dashboard:
     needs: scope
     if: needs.scope.outputs.dashboard == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
@@ -76,6 +76,23 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run dashboard browser acceptance
+        shell: bash
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          npm run preview -- --port 4173 --strictPort > "$RUNNER_TEMP/dashboard-preview.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for n in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          python tests/browser_smoke.py
 
   database:
     needs: scope
@@ -128,7 +145,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Install Android SDK components
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      # ubuntu-latest no longer guarantees a preinstalled sdkmanager.
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
       - name: Unit test and assemble debug APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        env:
+          UEM_CONTRACT_OUT: ${{ runner.temp }}/android-uem.json
+        run: |
+          ./gradlew --no-daemon --rerun-tasks :app:testDebugUnitTest :app:assembleDebug
+          test -s "$UEM_CONTRACT_OUT"
+      - uses: actions/setup-python@v5
+        if: needs.scope.outputs.backend == 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Verify Android submissions against backend ingestion
+        if: needs.scope.outputs.backend == 'true'
+        working-directory: backend
+        env:
+          UEM_CONTRACT_OUT: ${{ runner.temp }}/android-uem.json
+        run: |
+          python -m pip install -r requirements.txt
+          python -m tests.check_android_contract "$UEM_CONTRACT_OUT"
