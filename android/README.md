@@ -1,0 +1,29 @@
+# Android foundation — Day 1
+
+Kotlin + Jetpack Compose local prototype. This app does not use the network, request device permissions, store reports or perform fraud detection.
+
+## Open and run
+
+- Android Studio with Android SDK Platform 35 and JDK 17 (or compatible newer JDK).
+- Gradle 8.9; project uses Android Gradle Plugin 8.7.3, Kotlin 2.0.21 and Compose BOM 2024.12.01.
+- Open the android/ directory in Android Studio, sync and run the app on an API 26+ emulator or device.
+- Use the included Gradle 8.9 wrapper (distribution checksum pinned), from android/:
+
+    ./gradlew :app:testDebugUnitTest :app:assembleDebug
+
+On Windows PowerShell use .\gradlew.bat with the same task names. The first run downloads dependencies and requires network access.
+
+APK output: app/build/outputs/apk/debug/app-debug.apk. The debug APK is for local testing only. No signing keys, SDK paths or APK are committed.
+
+## Test the flow
+
+Select one of six channels → fill the fictional example → review or edit known source fields → optionally add a reported IP, role, protocol and port → choose requested action / type of information shared → confirm fictional-data consent → preview UEM submission. Switching channel clears incompatible data. Clear report removes the in-memory draft. No raw message, full financial reference, OTP value or evidence upload field exists; do not enter actual personal data in allowed text fields.
+
+The mock repository builds the client submission JSON only. URL paths, fragments and queries are dropped and credential-bearing URLs rejected. The app uses the same field names/discriminators as backend UEM v1.0; the server will ultimately perform authoritative validation, assign event ID and ingestion time, and normalise indicators. No source IP is inferred from call/SMS events.
+
+## Scope and tests
+
+- Kotlin JVM unit tests cover all six channels, consent, URL minimisation, timezone, network roles/ports and masked payment context.
+- The application manifest contains no network or sensitive device permissions; drafts and previews stay only in Compose memory, not persistence. A process restart clears them.
+- Real event submission, authenticated API integration, secure evidence collection, notifications, fraud detection and correlation are later milestones. No actual security monitoring or protection is claimed.
+- Merge after backend Day 1 PR #1. No paid services, API keys or cloud resources are needed.
