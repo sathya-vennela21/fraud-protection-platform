@@ -1,6 +1,6 @@
 # Android foundation — Day 1
 
-Kotlin + Jetpack Compose local prototype. This app does not use the network, request device permissions, store reports or perform fraud detection.
+Kotlin + Jetpack Compose local prototype. The preview remains offline; the debug-only integration can transmit built-in synthetic examples to a fixed loopback backend. No sensitive device permissions or real monitoring.
 
 ## Open and run
 
@@ -24,6 +24,10 @@ The mock repository builds the client submission JSON only. URL paths, fragments
 ## Scope and tests
 
 - Kotlin JVM unit tests cover all six channels, consent, URL minimisation, timezone, network roles/ports and masked payment context.
-- The application manifest contains no network or sensitive device permissions; drafts and previews stay only in Compose memory, not persistence. A process restart clears them.
-- Real event submission, authenticated API integration, secure evidence collection, notifications, fraud detection and correlation are later milestones. No actual security monitoring or protection is claimed.
+- The release manifest contains no network or sensitive device permissions; debug adds only Internet permission. Drafts and previews stay in Compose memory, not persistence. A process restart clears them.
+- Real event submission, authenticated API integration, secure evidence collection and production notifications remain later milestones. No actual security monitoring or protection is claimed.
 - Merge after backend Day 1 PR #1. No paid services, API keys or cloud resources are needed.
+
+## Connected debug demo
+
+Follow [the conventional integration setup](../docs/conventional-integration.md). Use adb reverse tcp:8000 tcp:8000, paste the dashboard workspace ID, affirm fictional-data consent and send the selected built-in sample. Edited report text is never transmitted.

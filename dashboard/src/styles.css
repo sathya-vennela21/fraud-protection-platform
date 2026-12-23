@@ -212,3 +212,16 @@ h1 { font-size: clamp(25px,3vw,33px); line-height: 1.14; letter-spacing: -1.2px;
 .investigation-limitations ul { padding-left: 17px; }
 @media (max-width: 850px) { .investigation-grid { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 480px) { .investigation-body { padding: 0 12px 12px; } .investigation-metrics { gap: 5px; } .investigation-metrics div { padding: 8px; } }
+
+.workspace-panel { margin-bottom: 18px; }
+.workspace-body { padding: 0 20px 18px; display: grid; gap: 10px; }
+.workspace-buttons { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+.workspace-buttons .primary-button { gap:6px; }
+.workspace-buttons button:disabled { opacity:.55; cursor:not-allowed; }
+.workspace-id { display:grid; gap:4px; flex:1 1 210px; min-width:0; font-size:11px; color:var(--subtle); }
+.workspace-id input { width:100%; min-width:0; padding:9px 10px; font-size:12px; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:#fafcfc; }
+.workspace-error { color:#8c3b2b; background:#fbe9e5; padding:10px; border-radius:7px; font-size:12px; }
+.workspace-body code { overflow-wrap:anywhere; }
+.workspace-incidents { display:grid; gap:8px; margin-top:8px; }
+.workspace-incidents h3 { font-size:14px; }
+.workspace-case { background:#f7faf9; border:1px solid var(--line); border-radius:8px; padding:11px; display:grid; gap:6px; font-size:12px; }

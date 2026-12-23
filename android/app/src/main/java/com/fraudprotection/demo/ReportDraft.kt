@@ -140,9 +140,10 @@ data class ReportDraft(
             Channel.NOTIFICATION -> "example.demo"
         },
         link = if (channel in listOf(Channel.SMS, Channel.EMAIL, Channel.NOTIFICATION)) "https://rental.example" else "",
-        occurredAt = "2026-12-20T10:00:00+05:30",
+        occurredAt = "2026-12-20T10:" + when(channel) { Channel.WEB -> "00"; Channel.EMAIL -> "03"; Channel.CALL -> "05"; Channel.SMS -> "08"; Channel.NOTIFICATION -> "10"; Channel.TRANSACTION -> "12" } + ":00+05:30",
         claimedOrganisation = "Demo Rental",
         requestedAction = if (channel == Channel.CALL || channel == Channel.SMS) "share_otp" else "make_payment",
+        sensitiveInfoType = if(channel == Channel.TRANSACTION) "otp" else "unknown",
         amountInr = if(channel == Channel.TRANSACTION) "1500.00" else "",
         maskedReference = if(channel == Channel.TRANSACTION) "****1234" else "",
         networkIp = if(channel == Channel.WEB) "192.0.2.12" else "",

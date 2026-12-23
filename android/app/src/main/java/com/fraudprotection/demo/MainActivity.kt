@@ -18,6 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val Teal = Color(0xFF176C64)
 private val Ink = Color(0xFF17333D)
@@ -41,6 +44,10 @@ private fun ReportScreen() {
     var networkExpanded by remember { mutableStateOf(false) }
     val repository = remember { MockReportRepository() }
     val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var workspaceId by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    var sendResult by remember { mutableStateOf("") }
 
     fun update(next: ReportDraft) {
         draft = next
@@ -71,7 +78,7 @@ private fun ReportScreen() {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE1F2EB))) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Synthetic data only", color = Teal, fontWeight = FontWeight.Bold)
-                        Text("No real OTPs, card details, passwords, messages or personal reports. Nothing is transmitted or saved.", style = MaterialTheme.typography.bodySmall)
+                        Text("No real OTPs, card details, passwords, messages or personal reports. Preview is local. Debug submission sends only a built-in fictional example when you choose Send.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Text("Where did it come from?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -129,7 +136,7 @@ private fun ReportScreen() {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = draft.consent, onCheckedChange = { update(draft.copy(consent=it)) })
-                    Text("I confirm this is fictional data and agree to preview it locally.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("I confirm fictional data only; preview is local and sending requires a separate action.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 }
                 if(errors.isNotEmpty()) Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.errorContainer)) {
                     Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -154,8 +161,30 @@ private fun ReportScreen() {
                         }
                     }
                 }
+                if (BuildConfig.DEBUG) FormCard("Local integration") {
+                    Text("Create a workspace in the web dashboard. Paste its ID and use adb reverse tcp:8000 tcp:8000. Only the selected built-in channel example is sent; edits are not transmitted.", style=MaterialTheme.typography.bodySmall)
+                    ReportField(workspaceId, "Demo workspace ID", { workspaceId=it; sendResult="" }, maxLength=36)
+                    Button(
+                        enabled=!sending && draft.consent && runCatching { DemoApi.workspaceId(workspaceId) }.isSuccess,
+                        onClick={
+                            val chosen = draft.channel
+                            val workspace = workspaceId
+                            sending = true
+                            sendResult = ""
+                            scope.launch {
+                                sendResult = try {
+                                    withContext(Dispatchers.IO) { DemoApi.send(workspace, chosen) }
+                                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                catch (_: Exception) { "Could not submit. Check the loopback backend, adb reverse and workspace ID; retry is safe." }
+                                finally { sending = false }
+                            }
+                        },
+                        modifier=Modifier.fillMaxWidth(),
+                    ) { Text(if(sending) "Sending…" else "Send built-in fictional example") }
+                    if(sendResult.isNotBlank()) Text(sendResult,style=MaterialTheme.typography.bodySmall)
+                }
                 OutlinedButton(onClick = { update(ReportDraft(channel=draft.channel)); networkExpanded=false }, modifier=Modifier.fillMaxWidth()) { Text("Clear report") }
-                Text("Day 1 foundation · No detection, correlation or assistance yet", style=MaterialTheme.typography.bodySmall, color=Color(0xFF567179))
+                Text("Local synthetic demo · Connected mode uses deterministic correlation and guidance", style=MaterialTheme.typography.bodySmall, color=Color(0xFF567179))
             }
         }
     }
