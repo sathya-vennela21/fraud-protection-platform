@@ -4,6 +4,7 @@ import { ShieldCheck, LayoutDashboard, ListFilter, Search, Clock3, Globe, Phone,
   Shield, Inbox, ArrowUpRight, ChevronDown, Eye, Check, CircleDot } from 'lucide-react'
 import fixtures from './data/events.json'
 import WorkspaceControls from './WorkspaceControls.jsx'
+import AssistancePanel from './AssistancePanel.jsx'
 import Investigation from './Investigation.jsx'
 import { CHANNELS, primarySource, formatTime, formatAmount, getOverview, filterEvents,
   pickSelected, channelCounts, humanise } from './eventModel.js'
@@ -155,6 +156,7 @@ export default function App() {
           </section>
           <EventDetail event={selectedEvent} incident={snapshot?.incidents.find(c=>c.event_ids.includes(selectedEvent?.event_id))}/>
         </div>
+        {snapshot&&selectedEvent&&<AssistancePanel key={snapshot.workspace_id+selectedEvent.event_id} workspaceId={snapshot.workspace_id} event={selectedEvent}/>}
         <Investigation events={events} live={!!snapshot} liveResult={snapshot?.assessment} />
         <footer className="footer"><span>Fraud Protection Platform · Local MVP</span><span>Schema v1.0 • Synthetic only</span></footer>
       </div>

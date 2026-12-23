@@ -69,3 +69,10 @@ Run the local backend on 127.0.0.1:8000, then the Vite dev or preview server.
 New workspace, replay and reconnect use the local fixed proxy. Workspace
 state is persisted and polled. Offline replay remains an explicitly separate
 mode. See [integration setup](../docs/conventional-integration.md).
+
+## Interactive assistance
+
+Select a report in a connected workspace to access CyberCopilot questions
+and adaptive ThreatGuard guidance. Only structured yes/no/not-sure answers
+are accepted. Answers are revisable and scoped to the selected report.
+See [interactive assistance](../docs/interactive-assistance.md).
