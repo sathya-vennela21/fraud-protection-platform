@@ -297,18 +297,57 @@ jobs:
         run: |
           test -c /dev/kvm
           sudo chmod 666 /dev/kvm
-          echo no | avdmanager create avd --force -n fraud-verification -k 'system-images;android-35;google_apis;x86_64'
+          # Ubuntu 24.04 can resolve Java avdmanager and emulator to different
+          # default Android user directories. Make the metadata and image paths explicit.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd_name=fraud-verification
+          emulator="$ANDROID_HOME/emulator/emulator"
+          printf 'no\n' | avdmanager create avd --force -n "$avd_name" \
+            -k 'system-images;android-35;google_apis;x86_64' \
+            -d pixel_6 -p "$ANDROID_AVD_HOME/$avd_name.avd"
+          avdmanager list avd
+          if [ ! -s "$ANDROID_AVD_HOME/$avd_name.ini" ] || [ ! -s "$ANDROID_AVD_HOME/$avd_name.avd/config.ini" ]; then
+            echo "::error::AVD metadata or configuration is missing from $ANDROID_AVD_HOME"
+            ls -la "$ANDROID_AVD_HOME"
+            exit 1
+          fi
+          avds="$("$emulator" -list-avds)"
+          printf 'Emulator-visible AVDs:\n%s\n' "$avds"
+          if ! grep -Fxq "$avd_name" <<< "$avds"; then
+            echo "::error::The emulator cannot discover the newly created AVD"
+            exit 1
+          fi
+
           export ANDROID_SERIAL=emulator-5554
-          "$ANDROID_HOME/emulator/emulator" -avd fraud-verification -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -accel on > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb start-server
+          "$emulator" -avd "$avd_name" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -accel on > "$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator_pid=$!
-          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
-          trap 'tail -100 "$RUNNER_TEMP/emulator.log"' ERR
-          timeout 240 adb wait-for-device
-          for n in {1..120}; do
-            if [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; then break; fi
+          trap 'timeout 10 adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          trap 'tail -100 "$RUNNER_TEMP/emulator.log" || true' ERR
+          # Keep a single bounded boot deadline and fail immediately if the emulator exits.
+          deadline=$((SECONDS + 300))
+          boot_completed=0
+          while (( SECONDS < deadline )); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "::error::Emulator process exited before completing boot"
+              tail -100 "$RUNNER_TEMP/emulator.log"
+              exit 1
+            fi
+            if [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; then
+              boot_completed=1
+              break
+            fi
             sleep 2
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1
+          if [ "$boot_completed" != 1 ]; then
+            echo "::error::Emulator did not complete boot before the deadline"
+            tail -100 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+          adb devices -l
           adb shell input keyevent 82
           for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
             adb shell settings put global "$setting" 0
