@@ -32,13 +32,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = Scheme) { ReportScreen() }
+            MaterialTheme(colorScheme = Scheme) { ReportScreen(this@MainActivity) }
         }
     }
 }
 
 @Composable
-private fun ReportScreen() {
+private fun ReportScreen(activity: ComponentActivity) {
     var draft by remember { mutableStateOf(ReportDraft()) }
     var errors by remember { mutableStateOf(emptyList<String>()) }
     var preview by remember { mutableStateOf<String?>(null) }
@@ -196,6 +196,7 @@ private fun ReportScreen() {
                         modifier=Modifier.fillMaxWidth(),
                     ) { Text(if(sending) "Sending…" else "Send built-in fictional example") }
                     if(sendResult.isNotBlank()) Text(sendResult,style=MaterialTheme.typography.bodySmall)
+                    key(workspaceId,accessToken) { ThreatGuardMonitor(activity,workspaceId,accessToken) }
                 }
                 OutlinedButton(onClick = { update(ReportDraft(channel=draft.channel)); networkExpanded=false }, modifier=Modifier.fillMaxWidth()) { Text("Clear report") }
                 Text("Local synthetic demo · Connected mode uses deterministic correlation and guidance", style=MaterialTheme.typography.bodySmall, color=Color(0xFF567179))

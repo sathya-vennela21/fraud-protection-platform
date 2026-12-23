@@ -10,7 +10,7 @@ all connected operations against PostgreSQL using a server-verified access token
 Dashboard / Android debug → bearer authentication → owner-scoped workspace API
 → single transaction → UEM normalization, event/indicator/network persistence,
 FraudGraph, candidate incident handling, protective guidance, CyberCopilot and
-RecoveryBridge. No model training, external action, or real device monitoring.
+RecoveryBridge. No model training, external action, or real device monitoring. [ThreatGuard alerts](threatguard-alerts.md) are available through a scoped feed and optional foreground debug notifications.
 
 - Migration 001 provides normalized UEM tables; migration 002 adds owner-scoped
   workspace snapshots, membership, idempotency, assistance and recovery ledgers.
@@ -35,11 +35,12 @@ RecoveryBridge. No model training, external action, or real device monitoring.
 
 ## Run a protected demo (local PostgreSQL 16)
 
-Use a **fresh disposable database**. Apply both migrations as a migration owner:
+Use a **fresh disposable database**. Apply all migrations as a migration owner:
 
 ```sh
 psql -X -v ON_ERROR_STOP=1 -d fraud_demo -f database/migrations/001_uem_v1.sql
 psql -X -v ON_ERROR_STOP=1 -d fraud_demo -f database/migrations/002_integrated_workspace.sql
+psql -X -v ON_ERROR_STOP=1 -d fraud_demo -f database/migrations/003_threatguard_alerts.sql
 ```
 
 As the migration owner / database administrator create a dedicated runtime login
@@ -53,9 +54,10 @@ GRANT USAGE ON SCHEMA fraud TO fraud_runtime;
 GRANT EXECUTE ON FUNCTION fraud.current_owner() TO fraud_runtime;
 GRANT SELECT, INSERT ON fraud.events, fraud.network_observations, fraud.indicators,
   fraud.demo_workspaces, fraud.demo_workspace_events, fraud.demo_submissions,
-  fraud.demo_assistance, fraud.demo_recovery TO fraud_runtime;
+  fraud.demo_assistance, fraud.demo_recovery, fraud.demo_alert_feeds TO fraud_runtime;
 GRANT UPDATE (snapshot) ON fraud.demo_workspaces TO fraud_runtime;
 GRANT UPDATE (history) ON fraud.demo_assistance, fraud.demo_recovery TO fraud_runtime;
+GRANT UPDATE (feed) ON fraud.demo_alert_feeds TO fraud_runtime;
 ```
 
 The runtime role must not own migration objects, create objects in the fraud

@@ -90,3 +90,9 @@ The configured backend advertises protected PostgreSQL or local SQLite mode.
 Protected mode requires an operator-issued demo token, held in browser memory
 and sent only to the fixed loopback API. Disconnect clears the token. See
 [protected integration](../docs/protected-integration.md).
+
+## ThreatGuard alert panel
+
+Connected workspaces automatically display the evidence-scoped alert feed.
+Review the anchor report, acknowledge notifications, and inspect persisted
+history. See [CE-05 alert delivery](../docs/threatguard-alerts.md).

@@ -8,6 +8,7 @@ from app.core.demo_repository import Conflict, MissingWorkspace
 from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
 from app.models.assistance import AnswerInput, AssistanceState
 from app.models.recovery import RecoveryState, RecoveryUpdate
+from app.models.alerts import AlertFeed, AlertAcknowledgement
 
 router = APIRouter(prefix="/api/v1/demo/workspaces", tags=["synthetic integration"])
 config_router = APIRouter(prefix="/api/v1/demo", tags=["synthetic integration"])
@@ -85,5 +86,22 @@ def update_recovery(workspace_id: UUID, event_id: UUID, body: RecoveryUpdate, re
         return repo.update_recovery(workspace_id, event_id, body)
     except MissingWorkspace:
         raise HTTPException(404, "Demo workspace or report not found") from None
+    except Conflict as exc:
+        raise HTTPException(409, str(exc)) from None
+
+@router.get("/{workspace_id}/alerts", response_model=AlertFeed)
+def alerts(workspace_id: UUID, repo: ScopedRepository):
+    try:
+        return repo.alerts(workspace_id)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace not found") from None
+
+
+@router.post("/{workspace_id}/alerts/{alert_id}/acknowledge", response_model=AlertFeed)
+def acknowledge(workspace_id: UUID, alert_id: UUID, body: AlertAcknowledgement, repo: ScopedRepository):
+    try:
+        return repo.acknowledge_alert(workspace_id, alert_id, body)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace or alert not found") from None
     except Conflict as exc:
         raise HTTPException(409, str(exc)) from None

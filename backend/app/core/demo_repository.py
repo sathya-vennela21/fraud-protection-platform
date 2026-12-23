@@ -14,6 +14,8 @@ from app.models.recovery import RecoveryRecord, RecoveryUpdate
 from app.services.recovery import build as build_recovery
 from app.services.normalisation import normalise
 from app.services.orchestrator import append_event
+from app.models.alerts import AlertFeed, AlertAcknowledgement
+from app.services.alerts import after_event, after_answer
 
 
 class MissingWorkspace(Exception):
@@ -50,6 +52,10 @@ class DemoRepository:
                     event_id TEXT NOT NULL,
                     history TEXT NOT NULL,
                     PRIMARY KEY(workspace_id,event_id)
+                );
+                CREATE TABLE IF NOT EXISTS demo_alert_feeds (
+                    workspace_id TEXT PRIMARY KEY REFERENCES demo_workspaces(workspace_id),
+                    feed TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS demo_submissions (
                     workspace_id TEXT NOT NULL REFERENCES demo_workspaces(workspace_id),
@@ -117,6 +123,8 @@ class DemoRepository:
             updated = append_event(workspace, event)
             self.persist_event(conn, workspace_id, event)
             self._save(conn, updated)
+            feed = self._alert_feed(conn, workspace_id)
+            self._save_alert_feed(conn, feed, after_event(feed, updated, event))
             self.execute(conn, "INSERT INTO demo_submissions (workspace_id,submission_id,payload_sha256) VALUES (?,?,?)",
                          (str(workspace_id), str(submission.submission_id), digest))
             return updated
@@ -176,6 +184,8 @@ class DemoRepository:
             self.execute(conn, """INSERT INTO demo_assistance (workspace_id,event_id,history) VALUES (?,?,?)
                 ON CONFLICT(workspace_id,event_id) DO UPDATE SET history=excluded.history""",
                 (str(workspace_id),str(event_id),json.dumps([a.model_dump(mode="json") for a in history])))
+            feed = self._alert_feed(conn, workspace_id)
+            self._save_alert_feed(conn, feed, after_answer(feed, workspace, event, history[-1]))
             return view(workspace,event,history)
 
     def _recovery_context(self, conn, workspace_id, event_id, lock=False):
@@ -216,3 +226,39 @@ class DemoRepository:
                 ON CONFLICT(workspace_id,event_id) DO UPDATE SET history=excluded.history""",
                 (str(workspace_id), str(event_id), json.dumps([r.model_dump(mode="json") for r in history])))
             return build_recovery(workspace, event, assistance, history)
+
+    def _alert_feed(self, conn, workspace_id):
+        row = self.execute(conn, "SELECT feed FROM demo_alert_feeds WHERE workspace_id=?", (str(workspace_id),)).fetchone()
+        return AlertFeed.model_validate_json(row[0]) if row else AlertFeed(workspace_id=workspace_id)
+
+    def _save_alert_feed(self, conn, before, after):
+        if before == after:
+            return
+        self.execute(conn, """INSERT INTO demo_alert_feeds (workspace_id,feed) VALUES (?,?)
+            ON CONFLICT(workspace_id) DO UPDATE SET feed=excluded.feed""",
+            (str(after.workspace_id), after.model_dump_json()))
+
+    def alerts(self, workspace_id: UUID):
+        with self.transaction() as conn:
+            self._read(conn, workspace_id)
+            return self._alert_feed(conn, workspace_id)
+
+    def acknowledge_alert(self, workspace_id: UUID, alert_id: UUID, body: AlertAcknowledgement):
+        with self.transaction(write=True) as conn:
+            self._read(conn, workspace_id, lock=True)
+            feed = self._alert_feed(conn, workspace_id)
+            alert = next((a for a in feed.alerts if a.alert_id == alert_id), None)
+            if alert is None:
+                raise MissingWorkspace()
+            if alert.acknowledged_at is not None:
+                return feed
+            if alert.withdrawn_at is not None:
+                raise Conflict("Alert was withdrawn; refresh")
+            if feed.revision != body.expected_revision:
+                raise Conflict("Alert feed changed; refresh and retry")
+            updated = feed.model_copy(update={"revision":feed.revision+1, "alerts":[
+                a.model_copy(update={"acknowledged_at":datetime.now(timezone.utc)}) if a.alert_id == alert_id else a
+                for a in feed.alerts
+            ]})
+            self._save_alert_feed(conn, feed, updated)
+            return updated

@@ -79,7 +79,7 @@ class ProtectedPostgresTests(unittest.TestCase):
         self.submit("web")
         state=self.submit("sms")
         eid=state["events"][0]["event_id"]; case=state["incidents"][0]["incident_id"]
-        for suffix in ("","/assistance/"+eid,"/recovery/"+eid):
+        for suffix in ("","/assistance/"+eid,"/recovery/"+eid,"/alerts"):
             self.assertEqual(self.client.get(self.prefix+suffix,headers=self.headers[1]).status_code,404)
             self.assertEqual(self.client.get(self.prefix+suffix).status_code,401)
         self.submit("call",expected=404,headers=self.headers[1])
@@ -88,7 +88,7 @@ class ProtectedPostgresTests(unittest.TestCase):
         self.assertEqual(self.client.post(self.prefix+"/assistance/"+eid+"/answers",headers=self.headers[1],json={"answer_id":str(uuid4()),"question_id":"sensitive_shared","choice":"yes","expected_revision":0}).status_code,404)
         self.assertEqual(self.client.post(self.prefix+"/recovery/"+eid+"/updates",headers=self.headers[1],json={"update_id":str(uuid4()),"expected_revision":0,"expected_workspace_revision":state["revision"],"expected_assistance_revision":0,"change":{"kind":"evidence","event_id":eid,"status":"retained_privately"}}).status_code,404)
         with PostgresRepository(DSN,self.owners[1]).transaction() as conn:
-            for table in ("events","network_observations","indicators","demo_workspaces","demo_workspace_events","demo_submissions","demo_assistance","demo_recovery"):
+            for table in ("events","network_observations","indicators","demo_workspaces","demo_workspace_events","demo_submissions","demo_assistance","demo_recovery","demo_alert_feeds"):
                 self.assertEqual(conn.execute("SELECT count(*) FROM "+table).fetchone()[0],0)
         self.assertEqual(self.client.get(self.prefix,headers=self.headers[0]).json(),state)
 
@@ -112,6 +112,25 @@ class ProtectedPostgresTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(lambda ch:self.submit(ch),("call","sms","email")))
         self.assertEqual(len(self.client.get(self.prefix,headers=self.headers[0]).json()["events"]),4)
+
+    def test_alert_feed_owner_scope_and_persistence(self):
+        state=self.submit("call")
+        path=self.prefix+"/alerts"
+        feed=self.client.get(path,headers=self.headers[0]).json()
+        self.assertEqual(len(feed["alerts"]),1)
+        aid=feed["alerts"][0]["alert_id"]
+        self.assertEqual(self.client.get(path,headers=self.headers[1]).status_code,404)
+        ack=path+"/"+aid+"/acknowledge"
+        self.assertEqual(self.client.post(ack,headers=self.headers[1],json={"expected_revision":feed["revision"]}).status_code,404)
+        self.assertEqual(self.client.post(ack,json={"expected_revision":feed["revision"]}).status_code,401)
+        updated=self.client.post(ack,headers=self.headers[0],json={"expected_revision":feed["revision"]})
+        self.assertEqual(updated.status_code,200,updated.text)
+        self.assertIsNotNone(updated.json()["alerts"][0]["acknowledged_at"])
+        self.assertEqual(self.client.get(self.prefix,headers=self.headers[0]).json(),state)
+        with self.repo.transaction() as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM demo_alert_feeds").fetchone()[0],1)
+        with TestClient(create_app(access=self.config)) as fresh:
+            self.assertEqual(fresh.get(path,headers=self.headers[0]).json(),updated.json())
 
     def test_rls_blocks_forged_owner_writes(self):
         import psycopg

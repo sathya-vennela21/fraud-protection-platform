@@ -84,3 +84,10 @@ The [protected integration guide](docs/protected-integration.md) configures
 a local PostgreSQL runtime and owner-scoped access tokens for the connected
 workspace, dashboard and Android debug client. The default SQLite demo stays
 available. Both modes are synthetic only; no production deployment is implied.
+
+## ThreatGuard alerts (CE-05)
+
+[Protective alert delivery](docs/threatguard-alerts.md) adds automatic evidence-linked
+alerts, persistent acknowledgements, dashboard alert review and opt-in Android
+debug foreground notifications. Apply PostgreSQL migration 003 before protected
+mode. No background interception, push or automatic external mitigation.
