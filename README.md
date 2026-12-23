@@ -49,7 +49,7 @@ The tests are also compatible with pytest if installed.
 
 ## Local development only
 
-Use fictional data only. The API has no authentication, production encryption, deletion workflow, access control or malware inspection. Do not bind it to public interfaces. Never submit real OTPs, credentials, full payment-card details, actual sensitive messages or private screenshots. The optional summary is manually sanitised; there is no general-purpose secret scanner yet. URL origins omit paths, query strings and fragments; URLs containing embedded credentials are rejected. Network addresses are supplied observations, not verified attacker attribution.
+Use fictional data only. The default local SQLite API has no authentication; protected PostgreSQL mode adds demo access tokens and owner isolation. Neither mode has production encryption, deletion workflow or malware inspection. Do not bind it to public interfaces. Never submit real OTPs, credentials, full payment-card details, actual sensitive messages or private screenshots. The optional summary is manually sanitised; there is no general-purpose secret scanner yet. URL origins omit paths, query strings and fragments; URLs containing embedded credentials are rejected. Network addresses are supplied observations, not verified attacker attribution.
 
 The database resides in backend/data/events.sqlite3 when started from backend/ and is excluded from Git. SQLite is a zero-service-cost local adapter, not a replacement for the planned Supabase PostgreSQL migration.
 
@@ -77,3 +77,10 @@ verified fraud verdict or external action is performed.
 candidate-group event metadata, tracks user-reported material availability and
 recovery progress, and exports a local synthetic review packet. No evidence
 file upload or external submission is supported.
+
+## Protected PostgreSQL integration (CE-01/02)
+
+The [protected integration guide](docs/protected-integration.md) configures
+a local PostgreSQL runtime and owner-scoped access tokens for the connected
+workspace, dashboard and Android debug client. The default SQLite demo stays
+available. Both modes are synthetic only; no production deployment is implied.

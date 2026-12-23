@@ -62,7 +62,21 @@ jobs:
     needs: scope
     if: needs.scope.outputs.dashboard == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-dummy
+          POSTGRES_DB: fraud_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fraud_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     defaults:
       run:
         working-directory: dashboard
@@ -95,6 +109,37 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
           python tests/browser_smoke.py
+          for n in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/health >/dev/null
+          python tests/connected_smoke.py
+          # Run the same end-to-end UI against the protected PostgreSQL adapter.
+          kill "$backend_pid"
+          wait "$backend_pid" || true
+          umask 077
+          python - <<'PYCODE'
+          import hashlib, json, os, secrets
+          from pathlib import Path
+          from uuid import uuid4
+          import psycopg
+          temp = Path(os.environ["RUNNER_TEMP"])
+          with psycopg.connect("postgresql://postgres:ci-only-dummy@127.0.0.1:5432/fraud_ci",autocommit=True) as conn:
+              for path in ["../database/migrations/001_uem_v1.sql","../database/migrations/002_integrated_workspace.sql","../database/tests/protected_role.sql"]:
+                  conn.execute(Path(path).read_text())
+          token = secrets.token_urlsafe(32)
+          (temp/"demo-token").write_text(token)
+          (temp/"demo-token-digests.json").write_text(json.dumps({hashlib.sha256(token.encode()).hexdigest():str(uuid4())}))
+          PYCODE
+          export DEMO_ACCESS_TOKEN="$(cat "$RUNNER_TEMP/demo-token")"
+          echo "::add-mask::$DEMO_ACCESS_TOKEN"
+          export FRAUD_MODE=protected
+          export FRAUD_DATABASE_URL="postgresql://fraud_runtime_test:ci-only-fraud-runtime@127.0.0.1:5432/fraud_ci"
+          export FRAUD_TOKEN_FILE="$RUNNER_TEMP/demo-token-digests.json"
+          (cd ../backend && exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > "$RUNNER_TEMP/protected-backend.log" 2>&1 &
+          backend_pid=$!
+          trap 'kill "$server_pid" "$backend_pid" 2>/dev/null || true; rm -f "$RUNNER_TEMP/demo-token" "$RUNNER_TEMP/demo-token-digests.json"' EXIT
           for n in {1..30}; do
             if curl -fsS http://127.0.0.1:8000/health >/dev/null; then break; fi
             sleep 1
@@ -135,6 +180,20 @@ jobs:
         run: |
           psql -X -v ON_ERROR_STOP=1 -f database/migrations/001_uem_v1.sql
           psql -X -v ON_ERROR_STOP=1 -f database/tests/acceptance.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/migrations/002_integrated_workspace.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/tests/protected_role.sql
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Test authenticated orchestrator against PostgreSQL
+        working-directory: backend
+        env:
+          FRAUD_TEST_DSN: postgresql://fraud_runtime_test:ci-only-fraud-runtime@127.0.0.1:5432/fraud_ci
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest tests.test_protected_postgres -v
 
   android:
     needs: scope

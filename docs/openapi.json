@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fraud Protection Platform",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/api/v1/events": {
@@ -130,10 +130,29 @@
         }
       }
     },
+    "/api/v1/demo/config": {
+      "get": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Config",
+        "operationId": "config_api_v1_demo_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demo/workspaces": {
       "post": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Create",
         "operationId": "create_api_v1_demo_workspaces_post",
@@ -148,16 +167,26 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ]
       }
     },
     "/api/v1/demo/workspaces/{workspace_id}": {
       "get": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Read",
         "operationId": "read_api_v1_demo_workspaces__workspace_id__get",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "workspace_id",
@@ -197,10 +226,15 @@
     "/api/v1/demo/workspaces/{workspace_id}/events": {
       "post": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Submit",
         "operationId": "submit_api_v1_demo_workspaces__workspace_id__events_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "workspace_id",
@@ -250,10 +284,15 @@
     "/api/v1/demo/workspaces/{workspace_id}/incidents/{incident_id}": {
       "patch": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Update",
         "operationId": "update_api_v1_demo_workspaces__workspace_id__incidents__incident_id__patch",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "workspace_id",
@@ -313,10 +352,15 @@
     "/api/v1/demo/workspaces/{workspace_id}/assistance/{event_id}": {
       "get": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Assistance",
         "operationId": "assistance_api_v1_demo_workspaces__workspace_id__assistance__event_id__get",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "workspace_id",
@@ -366,10 +410,15 @@
     "/api/v1/demo/workspaces/{workspace_id}/assistance/{event_id}/answers": {
       "post": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Answer",
         "operationId": "answer_api_v1_demo_workspaces__workspace_id__assistance__event_id__answers_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "workspace_id",
@@ -429,10 +478,15 @@
     "/api/v1/demo/workspaces/{workspace_id}/recovery/{event_id}": {
       "get": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Recovery",
         "operationId": "recovery_api_v1_demo_workspaces__workspace_id__recovery__event_id__get",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "workspace_id",
@@ -482,10 +536,15 @@
     "/api/v1/demo/workspaces/{workspace_id}/recovery/{event_id}/updates": {
       "post": {
         "tags": [
-          "local synthetic integration"
+          "synthetic integration"
         ],
         "summary": "Update Recovery",
         "operationId": "update_recovery_api_v1_demo_workspaces__workspace_id__recovery__event_id__updates_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
         "parameters": [
           {
             "name": "workspace_id",
@@ -2776,6 +2835,12 @@
           "workspace_id"
         ],
         "title": "Workspace"
+      }
+    },
+    "securitySchemes": {
+      "DemoAccessToken": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

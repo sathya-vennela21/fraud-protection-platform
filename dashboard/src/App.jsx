@@ -105,13 +105,14 @@ function PrivacyDialog({ dialogRef }) {
   return <dialog ref={dialogRef} className="privacy-dialog" onClick={e=>{if(e.target===e.currentTarget) dialogRef.current.close()}}>
     <div className="dialog-title"><span className="stat-icon teal"><ShieldCheck size={23}/></span><button className="icon-button" aria-label="Close privacy information" onClick={()=>dialogRef.current.close()}><X size={21}/></button></div>
     <h2>Data &amp; privacy</h2><p>This is a local synthetic demonstration. Offline replay is read-only; a connected demo workspace stores explicitly submitted fictional reports.</p>
-    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> Connected mode uses only the local backend. No external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> User authentication, secure evidence storage and retention enforcement are not implemented yet.</li></ul>
+    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> Connected mode uses only the local backend. No external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> Protected mode supports operator-issued access tokens; real-user identity, secure evidence storage and retention enforcement remain pending.</li></ul>
     <button className="primary-button" onClick={()=>dialogRef.current.close()}>Got it</button>
   </dialog>
 }
 
 export default function App() {
   const [snapshot,setSnapshot] = useState(null)
+  const [token,setToken] = useState('')
   const [assistanceRefresh,setAssistanceRefresh] = useState(0)
   const onAssistanceChange = useCallback(()=>setAssistanceRefresh(v=>v+1),[])
   const events = snapshot?.events ?? fixtures
@@ -136,7 +137,7 @@ export default function App() {
       <div className="content">
         <div className="page-title"><div><h1>Event overview</h1><p>Review reported signals across channels and replay the investigation.</p></div><div className="date-tag"><Clock3 size={15}/> {snapshot ? "Connected demo · IST" : "20 Dec 2026 · IST"}</div></div>
         <div className="demo-notice"><Info size={18}/><div><strong>Synthetic car-rental scenario</strong><span>All events are unverified observations. No fraud verdicts or attack attribution have been made.</span></div></div>
-        <WorkspaceControls snapshot={snapshot} onConnect={connect} onRefresh={refresh} fixtures={fixtures} />
+        <WorkspaceControls snapshot={snapshot} onConnect={connect} onRefresh={refresh} fixtures={fixtures} token={token} onTokenChange={setToken} />
         <Stats events={events} snapshot={snapshot} />
         <section className="panel sources-panel" aria-label="Channel distribution">
           <div className="sources-title"><div><h2>Source distribution</h2><p>Events by reporting channel</p></div><button className="text-button" onClick={reset}>View all events <ArrowUpRight size={15}/></button></div>
@@ -160,8 +161,8 @@ export default function App() {
           </section>
           <EventDetail event={selectedEvent} incident={snapshot?.incidents.find(c=>c.event_ids.includes(selectedEvent?.event_id))}/>
         </div>
-        {snapshot&&selectedEvent&&<AssistancePanel key={snapshot.workspace_id+selectedEvent.event_id} workspaceId={snapshot.workspace_id} event={selectedEvent} onChange={onAssistanceChange}/>}
-        {snapshot&&selectedEvent&&<RecoveryPanel key={snapshot.workspace_id+selectedEvent.event_id} workspaceId={snapshot.workspace_id} event={selectedEvent} workspaceRevision={snapshot.revision} assistanceRefresh={assistanceRefresh}/>}
+        {snapshot&&selectedEvent&&<AssistancePanel key={"assist-"+snapshot.workspace_id+selectedEvent.event_id} token={token} workspaceId={snapshot.workspace_id} event={selectedEvent} onChange={onAssistanceChange}/>}
+        {snapshot&&selectedEvent&&<RecoveryPanel key={"recover-"+snapshot.workspace_id+selectedEvent.event_id} token={token} workspaceId={snapshot.workspace_id} event={selectedEvent} workspaceRevision={snapshot.revision} assistanceRefresh={assistanceRefresh}/>}
         <Investigation events={events} live={!!snapshot} liveResult={snapshot?.assessment} />
         <footer className="footer"><span>Fraud Protection Platform · Local MVP</span><span>Schema v1.0 • Synthetic only</span></footer>
       </div>

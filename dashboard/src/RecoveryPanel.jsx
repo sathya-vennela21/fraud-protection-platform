@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import {requestHeaders} from './access.js'
 import { ClipboardList, Download, FileText } from 'lucide-react'
 import { CHANNELS, formatTime, humanise, primarySource } from './eventModel.js'
 
@@ -16,7 +17,7 @@ function download(state) {
   setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 
-export default function RecoveryPanel({workspaceId,event,workspaceRevision,assistanceRefresh}) {
+export default function RecoveryPanel({workspaceId,event,workspaceRevision,assistanceRefresh,token}) {
   const [state,setState] = useState(null)
   const [busy,setBusy] = useState(true)
   const [error,setError] = useState('')
@@ -29,7 +30,8 @@ export default function RecoveryPanel({workspaceId,event,workspaceRevision,assis
     try {
       const response = await fetch(base+(body?'/updates':''),{
         method:body?'POST':'GET', cache:'no-store', signal:AbortSignal.timeout(10000),
-        ...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+        headers:requestHeaders(token,!!body),
+        ...(body?{body:JSON.stringify(body)}:{})
       })
       if (!response.ok) throw new Error(response.status===409?'Recovery context changed. Refresh to review the latest guidance.':'Local recovery workspace unavailable. Please retry.')
       const data = await response.json()

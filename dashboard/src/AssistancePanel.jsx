@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import {requestHeaders} from './access.js'
 import { MessageSquare, ShieldAlert } from 'lucide-react'
 import { CHANNELS, formatTime, humanise } from './eventModel.js'
 
@@ -6,7 +7,7 @@ const CHOICES = {yes:'Yes', no:'No', unsure:'Not sure'}
 const QUESTIONS = {sensitive_shared:'Sensitive details shared',unrecognized_payment:'Unrecognized payment',ongoing_contact:'Ongoing interaction',provider_contacted:'Provider contacted'}
 const PRIORITIES = {protect_now:'Protect the affected account now',verify_first:'Verify before continuing',review:'Review the evidence',insufficient_evidence:'Insufficient evidence'}
 
-export default function AssistancePanel({workspaceId,event,onChange}) {
+export default function AssistancePanel({workspaceId,event,onChange,token}) {
   const [state,setState] = useState(null)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
@@ -19,7 +20,8 @@ export default function AssistancePanel({workspaceId,event,onChange}) {
     try {
       const response = await fetch(base+(body?'/answers':''), {
         method, cache:'no-store',signal:AbortSignal.timeout(10000),
-        ...(body ? {headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {})
+        headers:requestHeaders(token,!!body),
+        ...(body ? {body:JSON.stringify(body)} : {})
       })
       if (!response.ok) {
         throw new Error(response.status===409?'An answer changed. Refresh and try again.':'Local assistance unavailable. Please retry.')

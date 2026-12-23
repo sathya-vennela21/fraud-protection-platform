@@ -5,14 +5,19 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 url = os.getenv("DASHBOARD_URL", "http://127.0.0.1:4173").rstrip("/")
+token = os.getenv("DEMO_ACCESS_TOKEN", "")
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, executable_path=os.getenv("CHROMIUM_EXECUTABLE"))
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
     errors, outside = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append("Duplicate component key") if "same key" in msg.text else None)
     page.on("request", lambda req: outside.append(req.url) if not req.url.startswith((url + "/", "blob:" + url + "/")) else None)
     page.goto(url+"/", wait_until="networkidle")
     panel = page.get_by_role("region", name="Local integration controls")
+    if token:
+        expect(panel.get_by_role("button",name="New workspace")).to_be_disabled()
+        panel.get_by_label("Demo access token").fill(token)
     panel.get_by_role("button", name="New workspace").click()
     expect(panel.get_by_text("Local backend", exact=True)).to_be_visible()
     expect(page.locator(".event-row")).to_have_count(0)
@@ -25,6 +30,7 @@ with sync_playwright() as p:
     expect(investigation.get_by_text("Separate observations", exact=True)).to_be_visible()
     page.get_by_role("button",name="Call 1 event").click()
     assistance = page.get_by_role("region",name="Interactive fraud assistance")
+    expect(assistance).to_have_count(1)
     question = assistance.get_by_role("region", name="Current assistance question")
     expect(question.get_by_text("For this reported interaction",exact=False)).to_be_visible()
     question.get_by_role("button",name="Yes",exact=True).click()
@@ -38,6 +44,7 @@ with sync_playwright() as p:
     question.get_by_role("button",name="No",exact=True).click()
     expect(question.get_by_text("Questions completed",exact=True)).to_be_visible()
     recovery = page.get_by_role("region",name="RecoveryBridge")
+    expect(recovery).to_have_count(1)
     register = recovery.get_by_role("region",name="Evidence register")
     checklist = recovery.get_by_role("region",name="Recovery checklist")
     expect(register.locator(".recovery-list > li")).to_have_count(5)
@@ -55,6 +62,9 @@ with sync_playwright() as p:
     packet=json.loads(Path(downloaded.value.path()).read_text())
     assert packet["mode"]=="synthetic_demo" and len(packet["evidence"])==5
     assert packet["verdict"]=="unverified"
+    if token:
+        assert token not in json.dumps(packet)
+        assert token not in page.evaluate("JSON.stringify({...localStorage,...sessionStorage})")
     assert all(e["channel"]!="transaction" for e in packet["evidence"])
     assert any(e["status"]=="retained_privately" for e in packet["evidence"])
     page.get_by_role("button",name="Reset",exact=True).click()
@@ -63,6 +73,9 @@ with sync_playwright() as p:
     # Reconnect to persisted workspace, then retry the same synthetic reports.
     workspace_id = panel.get_by_role("textbox",name="Workspace ID").input_value()
     panel.get_by_role("button",name="Return to offline replay").click()
+    if token:
+        expect(panel.get_by_label("Demo access token")).to_have_value("")
+        panel.get_by_label("Demo access token").fill(token)
     panel.get_by_role("textbox",name="Workspace ID").fill(workspace_id)
     panel.get_by_role("button",name="Connect",exact=True).click()
     expect(panel.get_by_text("closed",exact=True)).to_be_visible()

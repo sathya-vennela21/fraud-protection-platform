@@ -83,3 +83,10 @@ In connected mode, select a report to view its candidate-group evidence
 register, conditional recovery steps, review summary and local JSON export.
 Statuses are user-reported and stored for the selected report. See
 [RecoveryBridge](../docs/recovery-bridge.md).
+
+## Protected mode
+
+The configured backend advertises protected PostgreSQL or local SQLite mode.
+Protected mode requires an operator-issued demo token, held in browser memory
+and sent only to the fixed loopback API. Disconnect clears the token. See
+[protected integration](../docs/protected-integration.md).

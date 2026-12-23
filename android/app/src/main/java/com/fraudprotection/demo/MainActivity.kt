@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +47,7 @@ private fun ReportScreen() {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var workspaceId by remember { mutableStateOf("") }
+    var accessToken by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var sendResult by remember { mutableStateOf("") }
 
@@ -164,18 +166,30 @@ private fun ReportScreen() {
                 if (BuildConfig.DEBUG) FormCard("Local integration") {
                     Text("Create a workspace in the web dashboard. Paste its ID and use adb reverse tcp:8000 tcp:8000. Only the selected built-in channel example is sent; edits are not transmitted.", style=MaterialTheme.typography.bodySmall)
                     ReportField(workspaceId, "Demo workspace ID", { workspaceId=it; sendResult="" }, maxLength=36)
+                    OutlinedTextField(
+                        value=accessToken,
+                        onValueChange={ accessToken=it.trim().take(128); sendResult="" },
+                        label={ Text("Demo access token (protected mode)") },
+                        singleLine=true,
+                        visualTransformation=PasswordVisualTransformation(),
+                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),
+                        enabled=!sending,
+                        modifier=Modifier.fillMaxWidth(),
+                    )
+                    Text("Leave blank for local SQLite mode. The protected-mode token exists only in this screen's memory.",style=MaterialTheme.typography.bodySmall)
                     Button(
-                        enabled=!sending && draft.consent && runCatching { DemoApi.workspaceId(workspaceId) }.isSuccess,
+                        enabled=!sending && draft.consent && runCatching { DemoApi.workspaceId(workspaceId); DemoApi.accessHeader(accessToken) }.isSuccess,
                         onClick={
                             val chosen = draft.channel
                             val workspace = workspaceId
+                            val token = accessToken
                             sending = true
                             sendResult = ""
                             scope.launch {
                                 sendResult = try {
-                                    withContext(Dispatchers.IO) { DemoApi.send(workspace, chosen) }
+                                    withContext(Dispatchers.IO) { DemoApi.send(workspace, chosen, token) }
                                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                                catch (_: Exception) { "Could not submit. Check the loopback backend, adb reverse and workspace ID; retry is safe." }
+                                catch (_: Exception) { "Could not submit. Check the loopback backend, adb reverse, workspace ID and access token; retry is safe." }
                                 finally { sending = false }
                             }
                         },
