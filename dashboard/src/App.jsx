@@ -4,6 +4,8 @@ import { ShieldCheck, LayoutDashboard, ListFilter, Search, Clock3, Globe, Phone,
   Shield, Inbox, ArrowUpRight, ChevronDown, Eye, Check, CircleDot } from 'lucide-react'
 import fixtures from './data/events.json'
 import WorkspaceControls from './WorkspaceControls.jsx'
+import AssistancePanel from './AssistancePanel.jsx'
+import RecoveryPanel from './RecoveryPanel.jsx'
 import Investigation from './Investigation.jsx'
 import { CHANNELS, primarySource, formatTime, formatAmount, getOverview, filterEvents,
   pickSelected, channelCounts, humanise } from './eventModel.js'
@@ -20,7 +22,7 @@ function SectionTitle({ children, icon: Icon }) {
 }
 function Field({ label, children }) { return <div className="field"><dt>{label}</dt><dd>{children ?? 'Not reported'}</dd></div> }
 
-function Sidebar({ onPrivacy }) {
+function Sidebar({ onPrivacy, connected }) {
   return <aside className="sidebar">
     <a href="#overview" className="brand" aria-label="Fraud Protection home"><span className="brand-mark"><ShieldCheck size={26} strokeWidth={2} /></span><span><strong>Fraud Protection</strong><small>Investigation workspace</small></span></a>
     <div className="sidebar-group">
@@ -28,6 +30,7 @@ function Sidebar({ onPrivacy }) {
       <a className="nav-link selected" href="#overview"><LayoutDashboard size={18} /> Overview</a>
       <a className="nav-link" href="#timeline"><Clock3 size={18} /> Event timeline</a>
       <a className="nav-link" href="#investigation"><Network size={18} /> Fraud investigation</a>
+      {connected&&<a className="nav-link" href="#recovery"><Shield size={18}/> RecoveryBridge</a>}
       <button className="nav-link" onClick={onPrivacy}><Shield size={18} /> Data &amp; privacy</button>
     </div>
     <div className="sidebar-bottom">
@@ -102,13 +105,16 @@ function PrivacyDialog({ dialogRef }) {
   return <dialog ref={dialogRef} className="privacy-dialog" onClick={e=>{if(e.target===e.currentTarget) dialogRef.current.close()}}>
     <div className="dialog-title"><span className="stat-icon teal"><ShieldCheck size={23}/></span><button className="icon-button" aria-label="Close privacy information" onClick={()=>dialogRef.current.close()}><X size={21}/></button></div>
     <h2>Data &amp; privacy</h2><p>This is a local synthetic demonstration. Offline replay is read-only; a connected demo workspace stores explicitly submitted fictional reports.</p>
-    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> Connected mode uses only the local backend. No external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> User authentication, secure evidence storage and retention enforcement are not implemented yet.</li></ul>
+    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> Connected mode uses only the local backend. No external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> Protected mode supports operator-issued access tokens; real-user identity, secure evidence storage and retention enforcement remain pending.</li></ul>
     <button className="primary-button" onClick={()=>dialogRef.current.close()}>Got it</button>
   </dialog>
 }
 
 export default function App() {
   const [snapshot,setSnapshot] = useState(null)
+  const [token,setToken] = useState('')
+  const [assistanceRefresh,setAssistanceRefresh] = useState(0)
+  const onAssistanceChange = useCallback(()=>setAssistanceRefresh(v=>v+1),[])
   const events = snapshot?.events ?? fixtures
   const connect = useCallback(next => { setSnapshot(next); setChannel('all'); setSearch(''); setOrder('oldest'); setSelectedId(null) },[])
   const refresh = useCallback(next => setSnapshot(current=>current?.workspace_id===next.workspace_id && next.revision>=current.revision?next:current),[])
@@ -125,13 +131,13 @@ export default function App() {
   }
   const reset = () => { setChannel('all');setSearch('');setOrder('oldest');setSelectedId(events[0]?.event_id) }
   return <div className="app-shell">
-    <Sidebar onPrivacy={()=>privacyRef.current.showModal()} />
+    <Sidebar connected={!!snapshot&&!!selectedEvent} onPrivacy={()=>privacyRef.current.showModal()} />
     <main className="main" id="overview">
       <header className="topbar"><div className="breadcrumb"><span>Workspace</span><ChevronRight size={15}/><strong>Event overview</strong></div><button className="top-info" onClick={()=>privacyRef.current.showModal()}><ShieldCheck size={17}/><span>Demo data only</span></button></header>
       <div className="content">
         <div className="page-title"><div><h1>Event overview</h1><p>Review reported signals across channels and replay the investigation.</p></div><div className="date-tag"><Clock3 size={15}/> {snapshot ? "Connected demo · IST" : "20 Dec 2026 · IST"}</div></div>
         <div className="demo-notice"><Info size={18}/><div><strong>Synthetic car-rental scenario</strong><span>All events are unverified observations. No fraud verdicts or attack attribution have been made.</span></div></div>
-        <WorkspaceControls snapshot={snapshot} onConnect={connect} onRefresh={refresh} fixtures={fixtures} />
+        <WorkspaceControls snapshot={snapshot} onConnect={connect} onRefresh={refresh} fixtures={fixtures} token={token} onTokenChange={setToken} />
         <Stats events={events} snapshot={snapshot} />
         <section className="panel sources-panel" aria-label="Channel distribution">
           <div className="sources-title"><div><h2>Source distribution</h2><p>Events by reporting channel</p></div><button className="text-button" onClick={reset}>View all events <ArrowUpRight size={15}/></button></div>
@@ -155,6 +161,8 @@ export default function App() {
           </section>
           <EventDetail event={selectedEvent} incident={snapshot?.incidents.find(c=>c.event_ids.includes(selectedEvent?.event_id))}/>
         </div>
+        {snapshot&&selectedEvent&&<AssistancePanel key={"assist-"+snapshot.workspace_id+selectedEvent.event_id} token={token} workspaceId={snapshot.workspace_id} event={selectedEvent} onChange={onAssistanceChange}/>}
+        {snapshot&&selectedEvent&&<RecoveryPanel key={"recover-"+snapshot.workspace_id+selectedEvent.event_id} token={token} workspaceId={snapshot.workspace_id} event={selectedEvent} workspaceRevision={snapshot.revision} assistanceRefresh={assistanceRefresh}/>}
         <Investigation events={events} live={!!snapshot} liveResult={snapshot?.assessment} />
         <footer className="footer"><span>Fraud Protection Platform · Local MVP</span><span>Schema v1.0 • Synthetic only</span></footer>
       </div>

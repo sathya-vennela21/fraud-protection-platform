@@ -69,3 +69,24 @@ Run the local backend on 127.0.0.1:8000, then the Vite dev or preview server.
 New workspace, replay and reconnect use the local fixed proxy. Workspace
 state is persisted and polled. Offline replay remains an explicitly separate
 mode. See [integration setup](../docs/conventional-integration.md).
+
+## Interactive assistance
+
+Select a report in a connected workspace to access CyberCopilot questions
+and adaptive ThreatGuard guidance. Only structured yes/no/not-sure answers
+are accepted. Answers are revisable and scoped to the selected report.
+See [interactive assistance](../docs/interactive-assistance.md).
+
+## RecoveryBridge
+
+In connected mode, select a report to view its candidate-group evidence
+register, conditional recovery steps, review summary and local JSON export.
+Statuses are user-reported and stored for the selected report. See
+[RecoveryBridge](../docs/recovery-bridge.md).
+
+## Protected mode
+
+The configured backend advertises protected PostgreSQL or local SQLite mode.
+Protected mode requires an operator-issued demo token, held in browser memory
+and sent only to the fixed loopback API. Disconnect clears the token. See
+[protected integration](../docs/protected-integration.md).

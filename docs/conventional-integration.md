@@ -71,11 +71,12 @@ unchanged; candidate membership is represented separately.
 
 ## What is and is not production-ready
 
+The default setup on this page remains SQLite. The later [protected integration guide](protected-integration.md) adds PostgreSQL persistence and owner-scoped demo authentication without replacing local replay.
+
 - Local snapshot storage is deliberately bounded and simple; PostgreSQL
-  foundation stays separate, and migration of the new workflow to the
-  production PostgreSQL adapter is pending.
-- Workspace UUIDs provide local separation, not authentication. Existing
-  demo APIs are unauthenticated. Bind to loopback only and never use real
+  adapter for new protected synthetic workspaces is available separately. Existing SQLite data is not backfilled.
+- Workspace UUIDs provide local separation, not authentication. The default
+  SQLite demo is unauthenticated; protected mode requires a verified token. Bind to loopback only and never use real
   personal/financial data. No automated external action.
 - Guidance and all evidence remain unverified. No models, external feeds,
   real-time interception, or inference from an IP address alone.

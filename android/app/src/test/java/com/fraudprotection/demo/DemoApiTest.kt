@@ -17,6 +17,13 @@ class DemoApiTest {
         }
         assertEquals(6,ids.toSet().size)
     }
+    @Test fun accessTokenHeaderIsOptionalAndStrict() {
+        assertNull(DemoApi.accessHeader(""))
+        val token = "a".repeat(43)
+        assertEquals("Bearer $token", DemoApi.accessHeader(token))
+        assertTrue(runCatching { DemoApi.accessHeader("token") }.isFailure)
+        assertTrue(runCatching { DemoApi.accessHeader(token+"\r\n") }.isFailure)
+    }
     @Test fun workspaceOnlyAcceptsUuid() {
         assertEquals("00000000-0000-4000-8000-000000000001",DemoApi.workspaceId("00000000-0000-4000-8000-000000000001"))
         assertTrue(runCatching { DemoApi.workspaceId("https://example.com") }.isFailure)

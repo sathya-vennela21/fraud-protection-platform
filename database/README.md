@@ -32,3 +32,12 @@ Never expose that role or SQL access to clients: custom settings can be changed 
 For Supabase, review and establish an auth.uid()-based direct-client policy if direct client access is needed, or keep all traffic behind the verified backend and avoid public schema exposure. Do not grant anon/authenticated direct access to these tables. RLS is not encryption, an authentication mechanism, or a substitute for the security deployment gates.
 
 Synthetic data only until production security controls are implemented. Merge after backend PR #1.
+
+## Integrated workspace
+
+Apply migration `002_integrated_workspace.sql` after migration 001. It adds
+owner-scoped workspace snapshots, idempotency, observation membership and
+assistance/recovery ledgers with forced RLS. The PostgreSQL adapter writes
+normalized UEM observations and the investigation snapshot in one transaction.
+See [protected integration](../docs/protected-integration.md) for restricted
+role setup and tests. Never deploy the disposable CI role.

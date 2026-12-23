@@ -23,7 +23,13 @@ internal object DemoApi {
         put("event", ReportDraft(channel=channel).sample().copy(consent=true).toSubmission())
     }
 
-    fun send(workspace: String, channel: Channel): String {
+    fun accessHeader(token: String): String? {
+        if (token.isEmpty()) return null
+        require(Regex("^[A-Za-z0-9_-]{43,128}$").matches(token)) { "Invalid demo access token" }
+        return "Bearer $token"
+    }
+
+    fun send(workspace: String, channel: Channel, token: String = ""): String {
         check(BuildConfig.DEBUG) { "Demo submission is debug-only" }
         val id = workspaceId(workspace)
         val connection = URL("http://127.0.0.1:8000/api/v1/demo/workspaces/$id/events").openConnection() as HttpURLConnection
@@ -33,6 +39,7 @@ internal object DemoApi {
             connection.readTimeout = 10000
             connection.requestMethod = "POST"
             connection.setRequestProperty("Content-Type", "application/json")
+            accessHeader(token)?.let { connection.setRequestProperty("Authorization", it) }
             connection.doOutput = true
             connection.outputStream.use { it.write(body(channel).toString().toByteArray(Charsets.UTF_8)) }
             require(connection.responseCode == 200) { "Local backend rejected the demo submission" }

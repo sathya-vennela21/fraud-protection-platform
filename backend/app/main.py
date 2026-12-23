@@ -1,4 +1,4 @@
-"""Day 1 local-only prototype. Do not expose to the internet without authentication."""
+"""Synthetic prototype: local SQLite or protected PostgreSQL; never public-facing."""
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -9,22 +9,45 @@ from app.api.events import router
 from app.api.investigations import router as investigations_router
 from app.core.repository import EventRepository
 from app.core.demo_repository import DemoRepository
-from app.api.demo import router as demo_router
+from app.api.demo import router as demo_router, config_router
+from app.core.access import AccessConfig
+from app.core.postgres_repository import PostgresRepository
 
 
-def create_app(db_path: Path | None = None) -> FastAPI:
+def create_app(db_path: Path | None = None, access: AccessConfig | None = None) -> FastAPI:
+    configuration = access if access is not None else AccessConfig.from_env()
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.repository = EventRepository(db_path or Path(os.getenv("EVENT_DB", "data/events.sqlite3")))
-        app.state.repository.initialise()
-        app.state.demo_repository = DemoRepository(app.state.repository.path)
-        app.state.demo_repository.initialise()
+        app.state.access = configuration
+        if configuration.mode == "protected":
+            if not configuration.dsn or not configuration.credentials:
+                raise RuntimeError("Protected mode requires a database and configured credentials")
+            try:
+                PostgresRepository.check(configuration.dsn)
+            except Exception:
+                raise RuntimeError("Protected database startup check failed; verify migrations, restricted role and connectivity") from None
+        elif configuration.mode == "local":
+            app.state.repository = EventRepository(db_path or Path(os.getenv("EVENT_DB", "data/events.sqlite3")))
+            app.state.repository.initialise()
+            app.state.demo_repository = DemoRepository(app.state.repository.path)
+            app.state.demo_repository.initialise()
+        else:
+            raise RuntimeError("Unsupported access mode")
         yield
 
-    app = FastAPI(title="Fraud Protection Platform", version="0.3.0", lifespan=lifespan)
-    app.include_router(router)
-    app.include_router(investigations_router)
+    app = FastAPI(title="Fraud Protection Platform", version="0.6.0", lifespan=lifespan)
+    if configuration.mode == "local":
+        app.include_router(router)
+        app.include_router(investigations_router)
+    app.include_router(config_router)
     app.include_router(demo_router)
+
+    @app.middleware("http")
+    async def prevent_cache(request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.get("/health", tags=["system"])
     def health():
