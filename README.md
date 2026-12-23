@@ -56,3 +56,10 @@ The database resides in backend/data/events.sqlite3 when started from backend/ a
 ## Roadmap boundary
 
 Day 2 starts FraudGraph with direct, unverified candidate links; later milestones implement scoped incident persistence, secure evidence ingestion, AttackSense, CVE references, attack-pattern assessment and TTP mapping, and a full assisted protection/recovery workflow.
+
+## Connected conventional demo
+
+See [local integration setup](docs/conventional-integration.md). The new
+synthetic workspace runs correlation and protective guidance automatically,
+persists candidate incidents, and connects the dashboard and Android debug
+sample submission. Use loopback and fictional data only.

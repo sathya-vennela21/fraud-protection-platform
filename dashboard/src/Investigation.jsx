@@ -10,21 +10,22 @@ const PRIORITIES = {
   insufficient_evidence: 'Insufficient evidence',
 }
 
-export default function Investigation({ events }) {
+export default function Investigation({ events, live=false, liveResult=null }) {
   const [window, setWindow] = useState('before_disclosure')
-  const result = snapshots[window]
+  const result = live ? liveResult : snapshots[window]
+  if (!result) return <section className="panel investigation-panel" id="investigation"><div className="panel-head"><div><h2>Fraud investigation</h2><p>Submit a fictional report to start assessment.</p></div></div></section>
   const byId = new Map(events.map(event => [event.event_id, event]))
   const eventLabel = id => {
     const e = byId.get(id)
     return e ? `${CHANNELS[e.event_type].label} · ${formatTime(e.occurred_at)} IST` : 'Unknown event'
   }
   return <section className="panel investigation-panel" id="investigation" aria-label="Fraud investigation demo">
-    <div className="panel-head"><div><h2>Fraud investigation</h2><p>Replay the evidence before and after the reported disclosure.</p></div><span className="pill">Rules v{result.rules_version}</span></div>
+    <div className="panel-head"><div><h2>Fraud investigation</h2><p>{live?'Automatically assessed by local backend.':'Replay the evidence before and after the reported disclosure.'}</p></div><span className="pill">Rules v{result.rules_version}</span></div>
     <div className="investigation-body">
-      <div className="investigation-toggle" role="group" aria-label="Investigation window">
+      {!live && <div className="investigation-toggle" role="group" aria-label="Investigation window">
         <button aria-pressed={window==='before_disclosure'} onClick={()=>setWindow('before_disclosure')}>Before disclosure</button>
         <button aria-pressed={window==='full_window'} onClick={()=>setWindow('full_window')}>After reported disclosure</button>
-      </div>
+      </div>}
       <div className={`investigation-status ${result.priority}`} aria-live="polite">
         <ShieldAlert size={23} aria-hidden="true"/>
         <div><strong>{PRIORITIES[result.priority]}</strong><p>Unverified observation · Protective attention, not a fraud probability.</p></div>
@@ -52,7 +53,7 @@ export default function Investigation({ events }) {
           </div>}
         </section>
         <section className="investigation-subpanel" aria-label="Protective guidance">
-          <h3><ShieldAlert size={17}/> Protective guidance</h3>
+          <h3><ShieldAlert size={17}/> Protective guidance</h3><p className="muted small">Attention applies to the selected workspace observations, not necessarily a linked incident.</p>
           <ul className="signal-list">{result.signals.map(signal=><li key={signal.event_id+signal.code}>
             <small>{eventLabel(signal.event_id)}</small><p>{signal.observation}</p>
           </li>)}</ul>
@@ -64,7 +65,7 @@ export default function Investigation({ events }) {
       <details className="investigation-limitations">
         <summary>Assessment limitations</summary><ul>{result.limitations.map(note=><li key={note}>{note}</li>)}</ul>
       </details>
-      <p className="muted small">Offline replay of backend-generated synthetic snapshots. No live API requests or automated actions.</p>
+      <p className="muted small">{live?'Local backend result. Guidance only; no automated external actions.':'Offline replay of backend-generated synthetic snapshots. No live API requests or automated actions.'}</p>
     </div>
   </section>
 }

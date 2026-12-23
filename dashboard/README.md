@@ -62,3 +62,10 @@ Branch scope: dashboard/ only. Merge after the Day 1 backend PR; the static demo
 ## Day 2 — Investigation replay
 
 The Fraud investigation panel switches between two backend-generated synthetic windows, before and after reported disclosure. It shows direct candidate matches, separate unlinked observations and evidence-backed protective actions. No live API calls, model or external enrichment. Regenerate from the repository root with `python dashboard/scripts/regenerate_investigation.py` after regenerating event fixtures; the backend test checks exact equality to the engine. See [Day 2 contract](../docs/day-2.md).
+
+## Connected workspace
+
+Run the local backend on 127.0.0.1:8000, then the Vite dev or preview server.
+New workspace, replay and reconnect use the local fixed proxy. Workspace
+state is persisted and polled. Offline replay remains an explicitly separate
+mode. See [integration setup](../docs/conventional-integration.md).

@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 from app.api.events import router
 from app.api.investigations import router as investigations_router
 from app.core.repository import EventRepository
+from app.core.demo_repository import DemoRepository
+from app.api.demo import router as demo_router
 
 
 def create_app(db_path: Path | None = None) -> FastAPI:
@@ -15,11 +17,14 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         app.state.repository = EventRepository(db_path or Path(os.getenv("EVENT_DB", "data/events.sqlite3")))
         app.state.repository.initialise()
+        app.state.demo_repository = DemoRepository(app.state.repository.path)
+        app.state.demo_repository.initialise()
         yield
 
-    app = FastAPI(title="Fraud Protection Platform", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="Fraud Protection Platform", version="0.3.0", lifespan=lifespan)
     app.include_router(router)
     app.include_router(investigations_router)
+    app.include_router(demo_router)
 
     @app.get("/health", tags=["system"])
     def health():

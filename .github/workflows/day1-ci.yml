@@ -82,17 +82,25 @@ jobs:
       - name: Run dashboard browser acceptance
         shell: bash
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.62.0 -r ../backend/requirements.txt
           python -m playwright install --with-deps chromium
           npm run preview -- --port 4173 --strictPort > "$RUNNER_TEMP/dashboard-preview.log" 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          (cd ../backend && EVENT_DB="$RUNNER_TEMP/demo-integration.sqlite3" exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > "$RUNNER_TEMP/demo-backend.log" 2>&1 &
+          backend_pid=$!
+          trap 'kill "$server_pid" "$backend_pid" 2>/dev/null || true' EXIT
           for n in {1..30}; do
             if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 1
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
           python tests/browser_smoke.py
+          for n in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/health >/dev/null
+          python tests/connected_smoke.py
 
   database:
     needs: scope

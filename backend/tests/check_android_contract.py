@@ -7,6 +7,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 from app.main import create_app
@@ -36,6 +37,18 @@ def check(path: Path):
                 records[channel] = record
             assert set(records) == channels
             assert len({e["event_id"] for e in records.values()}) == 6
+            workspace = client.post("/api/v1/demo/workspaces").json()
+            endpoint = "/api/v1/demo/workspaces/" + workspace["workspace_id"]
+            for sample in samples:
+                response = client.post(endpoint + "/events", json={"submission_id":str(uuid4()), "event":sample})
+                assert response.status_code == 200, response.text
+                workspace = response.json()
+            assert len(workspace["events"]) == 6
+            assert len(workspace["incidents"]) == 1
+            assert workspace["assessment"]["priority"] == "protect_now"
+            tx = next(e for e in workspace["events"] if e["event_type"]=="transaction")
+            assert tx["event_id"] in workspace["assessment"]["unlinked_event_ids"]
+            assert client.get(endpoint).json() == workspace
         web = records["web"]
         assert web["network"][0]["ip"] == "192.0.2.12"
         assert web["network"][0]["port"] == 443

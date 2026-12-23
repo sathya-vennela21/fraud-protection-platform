@@ -1,14 +1,14 @@
-import React, { useMemo, useState, useRef } from 'react'
+import React, { useMemo, useState, useRef, useCallback } from 'react'
 import { ShieldCheck, LayoutDashboard, ListFilter, Search, Clock3, Globe, Phone, MessageSquare,
   Mail, CreditCard, Bell, ChevronRight, Network, Fingerprint, X, Info, Database,
   Shield, Inbox, ArrowUpRight, ChevronDown, Eye, Check, CircleDot } from 'lucide-react'
-import events from './data/events.json'
+import fixtures from './data/events.json'
+import WorkspaceControls from './WorkspaceControls.jsx'
 import Investigation from './Investigation.jsx'
 import { CHANNELS, primarySource, formatTime, formatAmount, getOverview, filterEvents,
   pickSelected, channelCounts, humanise } from './eventModel.js'
 
 const CHANNEL_ICONS = { web: Globe, email: Mail, call: Phone, sms: MessageSquare, notification: Bell, transaction: CreditCard }
-const overview = getOverview(events)
 
 function ChannelIcon({ channel, size = 19 }) {
   const Icon = CHANNEL_ICONS[channel] || Inbox
@@ -32,24 +32,25 @@ function Sidebar({ onPrivacy }) {
     </div>
     <div className="sidebar-bottom">
       <div className="environment"><span className="live-dot" /> Local demonstration</div>
-      <div className="sidebar-note">UEM schema v1.0<br />No live integrations enabled</div>
+      <div className="sidebar-note">UEM schema v1.0<br />Synthetic workspace only</div>
     </div>
   </aside>
 }
 
-function Stats() {
+function Stats({events, snapshot}) {
+  const overview = getOverview(events)
   const stats = [
     { label: 'Events received', value: overview.total, sub: 'Synthetic event records', icon: Inbox, tone: 'teal' },
     { label: 'Source channels', value: `${overview.channels}/6`, sub: 'All supported channels', icon: Network, tone: 'blue' },
     { label: 'Unique indicators', value: overview.indicators, sub: 'Distinct type/value pairs', icon: Fingerprint, tone: 'violet' },
-    { label: 'Incidents linked', value: overview.incidents, sub: 'No confirmed incidents', icon: Shield, tone: 'neutral' },
+    { label: 'Candidate incidents', value: snapshot?.incidents.length ?? overview.incidents, sub: 'No confirmed incidents', icon: Shield, tone: 'neutral' },
   ]
   return <section className="stats" aria-label="Summary metrics">{stats.map(({ label, value, sub, icon: Icon, tone }) =>
     <article key={label} className="stat-card"><div className="stat-top"><span>{label}</span><span className={`stat-icon ${tone}`}><Icon size={19} strokeWidth={1.8} /></span></div><strong className="stat-value">{value}</strong><p>{sub}</p></article>
   )}</section>
 }
 
-function EventDetail({ event }) {
+function EventDetail({ event, incident }) {
   if (!event) return <section className="panel detail-panel empty-detail"><Eye size={25}/><h2>Event details</h2><p>Select an event or reset your filters.</p></section>
   const s = event.source
   return <section className="panel detail-panel" id="event-details" aria-label="Selected event details">
@@ -91,7 +92,7 @@ function EventDetail({ event }) {
         <SectionTitle icon={Fingerprint}>Extracted indicators ({event.indicators.length})</SectionTitle>
         {event.indicators.length ? <ul className="indicators">{event.indicators.map((indicator,i)=><li key={i}><Pill>{humanise(indicator.kind)}</Pill><div><span className="indicator-value">{indicator.value}</span><small>{humanise(indicator.provenance)} · {indicator.field_path}{indicator.role ? ` · ${humanise(indicator.role)}` : ''}</small></div></li>)}</ul> : <p className="muted">No indicators extracted.</p>}
       </div>
-      <div className="detail-segment assessment"><SectionTitle icon={ShieldCheck}>Assessment</SectionTitle><dl className="fields"><Field label="Risk score">{event.risk_score == null ? 'Not assessed' : event.risk_score}</Field><Field label="Incident">{event.incident_id ?? 'Not linked'}</Field></dl><p className="muted small">Raw events are unchanged; candidate links and protective guidance appear in Fraud investigation.</p></div>
+      <div className="detail-segment assessment"><SectionTitle icon={ShieldCheck}>Assessment</SectionTitle><dl className="fields"><Field label="Risk score">{event.risk_score == null ? 'Not assessed' : event.risk_score}</Field><Field label="Incident">{incident ? 'Candidate '+incident.incident_id.slice(0,8) : 'Not linked'}</Field></dl><p className="muted small">Raw events are unchanged; candidate links and protective guidance appear in Fraud investigation.</p></div>
       <div className="record-id"><span>Event ID</span><code>{event.event_id}</code></div>
     </div>
   </section>
@@ -100,19 +101,23 @@ function EventDetail({ event }) {
 function PrivacyDialog({ dialogRef }) {
   return <dialog ref={dialogRef} className="privacy-dialog" onClick={e=>{if(e.target===e.currentTarget) dialogRef.current.close()}}>
     <div className="dialog-title"><span className="stat-icon teal"><ShieldCheck size={23}/></span><button className="icon-button" aria-label="Close privacy information" onClick={()=>dialogRef.current.close()}><X size={21}/></button></div>
-    <h2>Data &amp; privacy</h2><p>This is a local, read-only demonstration. Every event is fictional and compatible with the Day 1 Unified Event Model.</p>
-    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> No API requests, external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> User authentication, secure evidence storage and retention enforcement are not implemented yet.</li></ul>
+    <h2>Data &amp; privacy</h2><p>This is a local synthetic demonstration. Offline replay is read-only; a connected demo workspace stores explicitly submitted fictional reports.</p>
+    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> Connected mode uses only the local backend. No external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> User authentication, secure evidence storage and retention enforcement are not implemented yet.</li></ul>
     <button className="primary-button" onClick={()=>dialogRef.current.close()}>Got it</button>
   </dialog>
 }
 
 export default function App() {
+  const [snapshot,setSnapshot] = useState(null)
+  const events = snapshot?.events ?? fixtures
+  const connect = useCallback(next => { setSnapshot(next); setChannel('all'); setSearch(''); setOrder('oldest'); setSelectedId(null) },[])
+  const refresh = useCallback(next => setSnapshot(current=>current?.workspace_id===next.workspace_id && next.revision>=current.revision?next:current),[])
   const [channel, setChannel] = useState('all')
   const [search, setSearch] = useState('')
   const [order, setOrder] = useState('oldest')
   const [selectedId, setSelectedId] = useState(events[0]?.event_id)
   const privacyRef = useRef(null)
-  const filtered = useMemo(() => filterEvents(events,channel,search,order),[channel,search,order])
+  const filtered = useMemo(() => filterEvents(events,channel,search,order),[events,channel,search,order])
   const selectedEvent = pickSelected(filtered,selectedId)
   const selectEvent = (id) => {
     setSelectedId(id)
@@ -124,9 +129,10 @@ export default function App() {
     <main className="main" id="overview">
       <header className="topbar"><div className="breadcrumb"><span>Workspace</span><ChevronRight size={15}/><strong>Event overview</strong></div><button className="top-info" onClick={()=>privacyRef.current.showModal()}><ShieldCheck size={17}/><span>Demo data only</span></button></header>
       <div className="content">
-        <div className="page-title"><div><h1>Event overview</h1><p>Review reported signals across channels and replay the investigation.</p></div><div className="date-tag"><Clock3 size={15}/> 20 Dec 2026 · IST</div></div>
+        <div className="page-title"><div><h1>Event overview</h1><p>Review reported signals across channels and replay the investigation.</p></div><div className="date-tag"><Clock3 size={15}/> {snapshot ? "Connected demo · IST" : "20 Dec 2026 · IST"}</div></div>
         <div className="demo-notice"><Info size={18}/><div><strong>Synthetic car-rental scenario</strong><span>All events are unverified observations. No fraud verdicts or attack attribution have been made.</span></div></div>
-        <Stats />
+        <WorkspaceControls snapshot={snapshot} onConnect={connect} onRefresh={refresh} fixtures={fixtures} />
+        <Stats events={events} snapshot={snapshot} />
         <section className="panel sources-panel" aria-label="Channel distribution">
           <div className="sources-title"><div><h2>Source distribution</h2><p>Events by reporting channel</p></div><button className="text-button" onClick={reset}>View all events <ArrowUpRight size={15}/></button></div>
           <div className="channel-distribution">{channelCounts(events).map(({channel:ch,count})=><button key={ch} className={`source-tile ${channel===ch?'active':''}`} aria-pressed={channel===ch} onClick={()=>{setChannel(channel===ch?'all':ch);document.getElementById('timeline').scrollIntoView({block:'start',behavior:'smooth'})}}><ChannelIcon channel={ch} size={17}/><div className="source-tile-text"><span>{CHANNELS[ch].label}</span><strong>{count} {count===1?'event':'events'}</strong></div></button>)}</div>
@@ -143,14 +149,14 @@ export default function App() {
               </div>
             </div>
             <div className="list-header"><span>Time (IST)</span><span>Reported event</span><span>Indicators</span></div>
-            {filtered.length ? <ol className="timeline-list">{filtered.map(event=><li key={event.event_id}><button className={`event-row ${selectedEvent?.event_id===event.event_id?'active':''}`} aria-pressed={selectedEvent?.event_id===event.event_id} onClick={()=>selectEvent(event.event_id)}><span className="event-time">{formatTime(event.occurred_at)}<small>20 Dec</small></span><span className="event-description"><ChannelIcon channel={event.event_type}/><span className="event-name"><strong>{CHANNELS[event.event_type].title}</strong><small>{primarySource(event) ?? 'Not reported'}</small></span></span><span className="event-count">{event.indicators.length}<ChevronRight size={16}/></span></button></li>)}</ol> :
+            {filtered.length ? <ol className="timeline-list">{filtered.map(event=><li key={event.event_id}><button className={`event-row ${selectedEvent?.event_id===event.event_id?'active':''}`} aria-pressed={selectedEvent?.event_id===event.event_id} onClick={()=>selectEvent(event.event_id)}><span className="event-time">{formatTime(event.occurred_at)}<small>{new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short'}).format(new Date(event.occurred_at))}</small></span><span className="event-description"><ChannelIcon channel={event.event_type}/><span className="event-name"><strong>{CHANNELS[event.event_type].title}</strong><small>{primarySource(event) ?? 'Not reported'}</small></span></span><span className="event-count">{event.indicators.length}<ChevronRight size={16}/></span></button></li>)}</ol> :
               <div className="empty-list"><Search size={27}/><h3>No matching events</h3><p>Try a different source or clear the search.</p><button className="primary-button" onClick={reset}>Reset filters</button></div>}
             <div className="timeline-foot"><CircleDot size={14}/> Event order is based on reported time, not verified attack progression.</div>
           </section>
-          <EventDetail event={selectedEvent}/>
+          <EventDetail event={selectedEvent} incident={snapshot?.incidents.find(c=>c.event_ids.includes(selectedEvent?.event_id))}/>
         </div>
-        <Investigation events={events} />
-        <footer className="footer"><span>Fraud Protection Platform · Local MVP</span><span>Schema v1.0 • No live data</span></footer>
+        <Investigation events={events} live={!!snapshot} liveResult={snapshot?.assessment} />
+        <footer className="footer"><span>Fraud Protection Platform · Local MVP</span><span>Schema v1.0 • Synthetic only</span></footer>
       </div>
     </main>
     <PrivacyDialog dialogRef={privacyRef}/>

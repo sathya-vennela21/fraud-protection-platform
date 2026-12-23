@@ -1,0 +1,107 @@
+"""Local SQLite snapshot + idempotency ledger; separate from legacy event intake."""
+import hashlib
+import json
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import UUID, uuid4
+
+from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
+from app.services.normalisation import normalise
+from app.services.orchestrator import append_event
+
+
+class MissingWorkspace(Exception):
+    pass
+
+
+class Conflict(Exception):
+    pass
+
+
+class DemoRepository:
+    def __init__(self, path: Path):
+        self.path = path
+
+    def connect(self):
+        conn = sqlite3.connect(self.path, timeout=10)
+        conn.execute("PRAGMA foreign_keys=ON")
+        return conn
+
+    def initialise(self):
+        with closing(self.connect()) as conn, conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS demo_workspaces (
+                    workspace_id TEXT PRIMARY KEY, snapshot TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS demo_submissions (
+                    workspace_id TEXT NOT NULL REFERENCES demo_workspaces(workspace_id),
+                    submission_id TEXT NOT NULL, payload_sha256 TEXT NOT NULL,
+                    PRIMARY KEY(workspace_id, submission_id)
+                );
+            """)
+
+    def create(self) -> Workspace:
+        workspace = Workspace(workspace_id=uuid4())
+        with closing(self.connect()) as conn, conn:
+            conn.execute("INSERT INTO demo_workspaces VALUES (?,?)",
+                         (str(workspace.workspace_id), workspace.model_dump_json()))
+        return workspace
+
+    def _read(self, conn, workspace_id: UUID) -> Workspace:
+        row = conn.execute("SELECT snapshot FROM demo_workspaces WHERE workspace_id=?",
+                           (str(workspace_id),)).fetchone()
+        if row is None:
+            raise MissingWorkspace()
+        return Workspace.model_validate_json(row[0])
+
+    def get(self, workspace_id: UUID) -> Workspace:
+        with closing(self.connect()) as conn:
+            return self._read(conn, workspace_id)
+
+    def _save(self, conn, workspace: Workspace):
+        conn.execute("UPDATE demo_workspaces SET snapshot=? WHERE workspace_id=?",
+                     (workspace.model_dump_json(), str(workspace.workspace_id)))
+
+    def submit(self, workspace_id: UUID, submission: DemoSubmission) -> Workspace:
+        if submission.event.collection_method != "synthetic_fixture":
+            raise ValueError("Only synthetic fixtures may be submitted")
+        canonical = json.dumps(submission.event.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+        digest = hashlib.sha256(canonical.encode()).hexdigest()
+        with closing(self.connect()) as conn, conn:
+            # Serialize concurrent workspace writes; event+assessment+idempotency commit together.
+            conn.execute("BEGIN IMMEDIATE")
+            workspace = self._read(conn, workspace_id)
+            previous = conn.execute("SELECT payload_sha256 FROM demo_submissions WHERE workspace_id=? AND submission_id=?",
+                                    (str(workspace_id), str(submission.submission_id))).fetchone()
+            if previous:
+                if previous[0] != digest:
+                    raise Conflict("Submission ID already used for different content")
+                return workspace
+            if len(workspace.events) >= 50:
+                raise Conflict("Workspace is full (50 reports); create a new demo")
+            updated = append_event(workspace, normalise(submission.event))
+            self._save(conn, updated)
+            conn.execute("INSERT INTO demo_submissions VALUES (?,?,?)",
+                         (str(workspace_id), str(submission.submission_id), digest))
+            return updated
+
+    def update_incident(self, workspace_id: UUID, incident_id: UUID, change: IncidentUpdate) -> Workspace:
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            workspace = self._read(conn, workspace_id)
+            if workspace.revision != change.expected_revision:
+                raise Conflict("Workspace changed; refresh and retry")
+            case = next((c for c in workspace.incidents if c.incident_id == incident_id), None)
+            if case is None:
+                raise MissingWorkspace()
+            if case.status == change.status:
+                return workspace
+            changed = case.model_copy(update={"status": change.status, "updated_at": datetime.now(timezone.utc)})
+            updated = workspace.model_copy(update={
+                "revision": workspace.revision + 1,
+                "incidents": [changed if c.incident_id == incident_id else c for c in workspace.incidents],
+            })
+            self._save(conn, updated)
+            return updated
