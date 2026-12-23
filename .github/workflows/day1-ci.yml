@@ -238,3 +238,118 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python -m tests.check_android_contract "$UEM_CONTRACT_OUT"
+
+  android-emulator:
+    needs: scope
+    if: needs.scope.outputs.android == 'true' && needs.scope.outputs.backend == 'true' && needs.scope.outputs.dashboard == 'true' && needs.scope.outputs.database == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-dummy
+          POSTGRES_DB: fraud_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fraud_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CI_POSTGRES_ADMIN_DSN: postgresql://postgres:ci-only-dummy@127.0.0.1:5432/fraud_ci
+      CI_POSTGRES_RUNTIME_DSN: postgresql://fraud_runtime_test:ci-only-fraud-runtime@127.0.0.1:5432/fraud_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0 emulator system-images;android-35;google_apis;x86_64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Prepare backend and browser
+        run: |
+          python -m pip install playwright==1.62.0 -r backend/requirements.txt
+          python -m playwright install --with-deps chromium
+          npm --prefix dashboard ci
+          npm --prefix dashboard run build
+      - name: Assemble app and instrumented acceptance APK
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Boot disposable API 35 emulator and verify shared workspace
+        shell: bash
+        run: |
+          test -c /dev/kvm
+          sudo chmod 666 /dev/kvm
+          # Ubuntu 24.04 can resolve Java avdmanager and emulator to different
+          # default Android user directories. Make the metadata and image paths explicit.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd_name=fraud-verification
+          emulator="$ANDROID_HOME/emulator/emulator"
+          printf 'no\n' | avdmanager create avd --force -n "$avd_name" \
+            -k 'system-images;android-35;google_apis;x86_64' \
+            -d pixel_6 -p "$ANDROID_AVD_HOME/$avd_name.avd"
+          avdmanager list avd
+          if [ ! -s "$ANDROID_AVD_HOME/$avd_name.ini" ] || [ ! -s "$ANDROID_AVD_HOME/$avd_name.avd/config.ini" ]; then
+            echo "::error::AVD metadata or configuration is missing from $ANDROID_AVD_HOME"
+            ls -la "$ANDROID_AVD_HOME"
+            exit 1
+          fi
+          avds="$("$emulator" -list-avds)"
+          printf 'Emulator-visible AVDs:\n%s\n' "$avds"
+          if ! grep -Fxq "$avd_name" <<< "$avds"; then
+            echo "::error::The emulator cannot discover the newly created AVD"
+            exit 1
+          fi
+
+          export ANDROID_SERIAL=emulator-5554
+          adb start-server
+          "$emulator" -avd "$avd_name" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -accel on > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'timeout 10 adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          trap 'tail -100 "$RUNNER_TEMP/emulator.log" || true' ERR
+          # Keep a single bounded boot deadline and fail immediately if the emulator exits.
+          deadline=$((SECONDS + 300))
+          boot_completed=0
+          while (( SECONDS < deadline )); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "::error::Emulator process exited before completing boot"
+              tail -100 "$RUNNER_TEMP/emulator.log"
+              exit 1
+            fi
+            if [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; then
+              boot_completed=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$boot_completed" != 1 ]; then
+            echo "::error::Emulator did not complete boot before the deadline"
+            tail -100 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+          adb devices -l
+          adb shell input keyevent 82
+          for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$setting" 0
+          done
+          python android/scripts/verify_emulator.py
