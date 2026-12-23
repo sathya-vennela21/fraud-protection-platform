@@ -1,0 +1,139 @@
+"""Deterministic, network-free, synthetic-only correlation and protective guidance."""
+from datetime import timedelta
+from itertools import combinations
+
+from app.models.event import EventRecord, Indicator
+from app.models.investigation import (
+    AssessmentSignal, CandidateLink, InvestigationAssessment, MatchEvidence,
+    ProtectiveAction,
+)
+
+WINDOW = timedelta(minutes=30)
+MAX_EVENTS = 50
+LINK_KINDS = {"url_origin", "phone", "email"}
+SECRET_REQUESTS = {"share_otp", "share_credentials"}
+SHARED_TYPES = {"otp", "credentials", "card_details"}
+
+
+def _usable_indicators(event: EventRecord) -> dict[tuple[str, str], Indicator]:
+    """Only exact matching normalized observations; one evidence path per key.
+
+    Organization, merchant, app, domain-only and IP observations are retained in
+    the original event, but cannot establish a cross-channel candidate link.
+    """
+    indicators = {}
+    for item in sorted(event.indicators, key=lambda i: (i.kind, i.value, i.field_path, i.role or "")):
+        if item.kind in LINK_KINDS:
+            indicators.setdefault((item.kind, item.value), item)
+    return indicators
+
+
+def assess(events: list[EventRecord]) -> InvestigationAssessment:
+    if not 1 <= len(events) <= MAX_EVENTS or len({e.event_id for e in events}) != len(events):
+        raise ValueError("Select one to fifty distinct events")
+    if any(e.collection_method != "synthetic_fixture" for e in events):
+        raise ValueError("Only synthetic demo events may be assessed")
+
+    # Reported occurrence time, not ingestion order. Only supplied records are evaluated.
+    ordered = sorted(events, key=lambda e: (e.occurred_at, str(e.event_id)))
+    indexes = {e.event_id: _usable_indicators(e) for e in ordered}
+    links = []
+    linked = set()
+    for left, right in combinations(ordered, 2):
+        gap = right.occurred_at - left.occurred_at
+        if gap > WINDOW or left.event_type == right.event_type:
+            continue
+        l_idx, r_idx = indexes[left.event_id], indexes[right.event_id]
+        shared = sorted(l_idx.keys() & r_idx.keys())
+        if not shared:
+            continue
+        links.append(CandidateLink(
+            left_event_id=left.event_id, right_event_id=right.event_id,
+            left_channel=left.event_type, right_channel=right.event_type,
+            gap_seconds=gap.total_seconds(),
+            matches=[MatchEvidence(kind=kind, left=l_idx[(kind, value)],
+                                   right=r_idx[(kind, value)]) for kind, value in shared],
+        ))
+        linked.update((left.event_id, right.event_id))
+
+    signals = []
+    requested, disclosed, mail = [], [], []
+    for e in ordered:
+        if e.context.requested_action in SECRET_REQUESTS:
+            requested.append(e.event_id)
+            signals.append(AssessmentSignal(
+                code="sensitive_request", event_id=e.event_id, channel=e.event_type,
+                observation=f"Reported request to {e.context.requested_action.replace('_', ' ')}; legitimacy not verified.",
+            ))
+        if e.context.sensitive_info_shared in SHARED_TYPES:
+            disclosed.append(e.event_id)
+            signals.append(AssessmentSignal(
+                code="reported_disclosure", event_id=e.event_id, channel=e.event_type,
+                observation=f"Reported disclosure of {e.context.sensitive_info_shared.replace('_', ' ')} (type only).",
+            ))
+        if e.event_type == "email" and any(
+            result in {"fail", "softfail"} for result in (e.source.spf, e.source.dkim, e.source.dmarc)
+        ):
+            mail.append(e.event_id)
+            signals.append(AssessmentSignal(
+                code="mail_auth_anomaly", event_id=e.event_id, channel=e.event_type,
+                observation="Reported mail authentication failure; forwarding or configuration can also cause it.",
+            ))
+
+    actions = []
+    if disclosed:
+        priority = "protect_now"
+        actions.append(ProtectiveAction(
+            code="contact_provider",
+            instruction="If sensitive details were disclosed to an unverified party, stop the interaction and contact the affected bank or account provider immediately through its official app or a trusted contact.",
+            evidence_event_ids=disclosed,
+        ))
+        actions.append(ProtectiveAction(
+            code="review_account",
+            instruction="Review account activity with the provider. Ask about restricting affected payment access and securing credentials; report any unauthorized transaction immediately. In India, suspected financial cyber fraud can also be reported through 1930 or cybercrime.gov.in.",
+            evidence_event_ids=disclosed,
+        ))
+    elif requested:
+        priority = "verify_first"
+    elif mail or links:
+        priority = "review"
+    else:
+        priority = "insufficient_evidence"
+
+    if requested:
+        actions.append(ProtectiveAction(
+            code="pause_sensitive_request",
+            instruction="Do not share OTPs, PINs or passwords with a requester. Pause the interaction and verify the request independently through the organization's official contact.",
+            evidence_event_ids=requested,
+        ))
+    if mail:
+        actions.append(ProtectiveAction(
+            code="verify_sender",
+            instruction="Verify the sender and request through a separate trusted channel rather than using links or contact details in the message.",
+            evidence_event_ids=mail,
+        ))
+    if links:
+        actions.append(ProtectiveAction(
+            code="review_candidate_links",
+            instruction="Review the shared identifiers and reported times. A match can be benign and does not identify an attacker or prove a common incident.",
+            evidence_event_ids=[e.event_id for e in ordered if e.event_id in linked],
+        ))
+    if not actions:
+        actions.append(ProtectiveAction(
+            code="insufficient_evidence",
+            instruction="There is not enough evidence to classify this report. Verify unfamiliar requests independently before acting.",
+            evidence_event_ids=[e.event_id for e in ordered],
+        ))
+    return InvestigationAssessment(
+        priority=priority, event_ids=[e.event_id for e in ordered],
+        candidate_links=links,
+        unlinked_event_ids=[e.event_id for e in ordered if e.event_id not in linked],
+        signals=signals, actions=actions,
+        limitations=[
+            "Synthetic demo only; no account, website, phone or payment verification is performed.",
+            "A direct match is a candidate relationship, not fraud, attacker attribution or a confirmed incident. No transitive links are inferred.",
+            "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
+            "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
+            "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+        ],
+    )

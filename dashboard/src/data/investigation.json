@@ -1,0 +1,533 @@
+{
+  "before_disclosure": {
+    "rules_version": "1.0",
+    "mode": "synthetic_demo",
+    "verdict": "unverified",
+    "priority": "verify_first",
+    "link_window_seconds": 1800,
+    "event_ids": [
+      "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+      "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+      "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+      "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+      "9d714069-75b1-5210-9b5d-830552291bc4"
+    ],
+    "candidate_links": [
+      {
+        "left_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "right_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "left_channel": "web",
+        "right_channel": "email",
+        "gap_seconds": 180.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.url",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "right_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "left_channel": "web",
+        "right_channel": "sms",
+        "gap_seconds": 480.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.url",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "right_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "left_channel": "web",
+        "right_channel": "notification",
+        "gap_seconds": 600.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.url",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.link",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "right_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "left_channel": "email",
+        "right_channel": "sms",
+        "gap_seconds": 300.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "right_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "left_channel": "email",
+        "right_channel": "notification",
+        "gap_seconds": 420.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.link",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+        "right_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "left_channel": "call",
+        "right_channel": "sms",
+        "gap_seconds": 180.0,
+        "matches": [
+          {
+            "kind": "phone",
+            "left": {
+              "kind": "phone",
+              "value": "+12025550101",
+              "field_path": "source.caller_number",
+              "provenance": "reported",
+              "role": "caller"
+            },
+            "right": {
+              "kind": "phone",
+              "value": "+12025550101",
+              "field_path": "source.sender_id",
+              "provenance": "derived_from_report",
+              "role": "sms_sender"
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "right_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "left_channel": "sms",
+        "right_channel": "notification",
+        "gap_seconds": 120.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.link",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      }
+    ],
+    "unlinked_event_ids": [],
+    "signals": [
+      {
+        "code": "mail_auth_anomaly",
+        "event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "channel": "email",
+        "observation": "Reported mail authentication failure; forwarding or configuration can also cause it."
+      },
+      {
+        "code": "sensitive_request",
+        "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+        "channel": "call",
+        "observation": "Reported request to share otp; legitimacy not verified."
+      },
+      {
+        "code": "sensitive_request",
+        "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "channel": "sms",
+        "observation": "Reported request to share otp; legitimacy not verified."
+      }
+    ],
+    "actions": [
+      {
+        "code": "pause_sensitive_request",
+        "instruction": "Do not share OTPs, PINs or passwords with a requester. Pause the interaction and verify the request independently through the organization's official contact.",
+        "evidence_event_ids": [
+          "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+        ]
+      },
+      {
+        "code": "verify_sender",
+        "instruction": "Verify the sender and request through a separate trusted channel rather than using links or contact details in the message.",
+        "evidence_event_ids": [
+          "f35f6c1e-762e-572d-bac4-6133b50c4cfa"
+        ]
+      },
+      {
+        "code": "review_candidate_links",
+        "instruction": "Review the shared identifiers and reported times. A match can be benign and does not identify an attacker or prove a common incident.",
+        "evidence_event_ids": [
+          "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+          "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+          "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+          "9d714069-75b1-5210-9b5d-830552291bc4"
+        ]
+      }
+    ],
+    "limitations": [
+      "Synthetic demo only; no account, website, phone or payment verification is performed.",
+      "A direct match is a candidate relationship, not fraud, attacker attribution or a confirmed incident. No transitive links are inferred.",
+      "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
+      "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
+      "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict."
+    ]
+  },
+  "full_window": {
+    "rules_version": "1.0",
+    "mode": "synthetic_demo",
+    "verdict": "unverified",
+    "priority": "protect_now",
+    "link_window_seconds": 1800,
+    "event_ids": [
+      "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+      "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+      "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+      "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+      "9d714069-75b1-5210-9b5d-830552291bc4",
+      "bee7638d-6171-59f8-bd27-87a16f2258e0"
+    ],
+    "candidate_links": [
+      {
+        "left_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "right_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "left_channel": "web",
+        "right_channel": "email",
+        "gap_seconds": 180.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.url",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "right_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "left_channel": "web",
+        "right_channel": "sms",
+        "gap_seconds": 480.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.url",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "right_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "left_channel": "web",
+        "right_channel": "notification",
+        "gap_seconds": 600.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.url",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.link",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "right_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "left_channel": "email",
+        "right_channel": "sms",
+        "gap_seconds": 300.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "right_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "left_channel": "email",
+        "right_channel": "notification",
+        "gap_seconds": 420.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.link",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+        "right_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "left_channel": "call",
+        "right_channel": "sms",
+        "gap_seconds": 180.0,
+        "matches": [
+          {
+            "kind": "phone",
+            "left": {
+              "kind": "phone",
+              "value": "+12025550101",
+              "field_path": "source.caller_number",
+              "provenance": "reported",
+              "role": "caller"
+            },
+            "right": {
+              "kind": "phone",
+              "value": "+12025550101",
+              "field_path": "source.sender_id",
+              "provenance": "derived_from_report",
+              "role": "sms_sender"
+            }
+          }
+        ]
+      },
+      {
+        "left_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "right_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "left_channel": "sms",
+        "right_channel": "notification",
+        "gap_seconds": 120.0,
+        "matches": [
+          {
+            "kind": "url_origin",
+            "left": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.links[0]",
+              "provenance": "derived_from_report",
+              "role": null
+            },
+            "right": {
+              "kind": "url_origin",
+              "value": "https://rental.example",
+              "field_path": "source.link",
+              "provenance": "derived_from_report",
+              "role": null
+            }
+          }
+        ]
+      }
+    ],
+    "unlinked_event_ids": [
+      "bee7638d-6171-59f8-bd27-87a16f2258e0"
+    ],
+    "signals": [
+      {
+        "code": "mail_auth_anomaly",
+        "event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "channel": "email",
+        "observation": "Reported mail authentication failure; forwarding or configuration can also cause it."
+      },
+      {
+        "code": "sensitive_request",
+        "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+        "channel": "call",
+        "observation": "Reported request to share otp; legitimacy not verified."
+      },
+      {
+        "code": "sensitive_request",
+        "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "channel": "sms",
+        "observation": "Reported request to share otp; legitimacy not verified."
+      },
+      {
+        "code": "reported_disclosure",
+        "event_id": "bee7638d-6171-59f8-bd27-87a16f2258e0",
+        "channel": "transaction",
+        "observation": "Reported disclosure of otp (type only)."
+      }
+    ],
+    "actions": [
+      {
+        "code": "contact_provider",
+        "instruction": "If sensitive details were disclosed to an unverified party, stop the interaction and contact the affected bank or account provider immediately through its official app or a trusted contact.",
+        "evidence_event_ids": [
+          "bee7638d-6171-59f8-bd27-87a16f2258e0"
+        ]
+      },
+      {
+        "code": "review_account",
+        "instruction": "Review account activity with the provider. Ask about restricting affected payment access and securing credentials; report any unauthorized transaction immediately. In India, suspected financial cyber fraud can also be reported through 1930 or cybercrime.gov.in.",
+        "evidence_event_ids": [
+          "bee7638d-6171-59f8-bd27-87a16f2258e0"
+        ]
+      },
+      {
+        "code": "pause_sensitive_request",
+        "instruction": "Do not share OTPs, PINs or passwords with a requester. Pause the interaction and verify the request independently through the organization's official contact.",
+        "evidence_event_ids": [
+          "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+        ]
+      },
+      {
+        "code": "verify_sender",
+        "instruction": "Verify the sender and request through a separate trusted channel rather than using links or contact details in the message.",
+        "evidence_event_ids": [
+          "f35f6c1e-762e-572d-bac4-6133b50c4cfa"
+        ]
+      },
+      {
+        "code": "review_candidate_links",
+        "instruction": "Review the shared identifiers and reported times. A match can be benign and does not identify an attacker or prove a common incident.",
+        "evidence_event_ids": [
+          "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+          "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+          "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+          "9d714069-75b1-5210-9b5d-830552291bc4"
+        ]
+      }
+    ],
+    "limitations": [
+      "Synthetic demo only; no account, website, phone or payment verification is performed.",
+      "A direct match is a candidate relationship, not fraud, attacker attribution or a confirmed incident. No transitive links are inferred.",
+      "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
+      "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
+      "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict."
+    ]
+  }
+}
