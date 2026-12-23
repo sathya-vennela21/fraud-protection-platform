@@ -5,6 +5,7 @@ import { ShieldCheck, LayoutDashboard, ListFilter, Search, Clock3, Globe, Phone,
 import fixtures from './data/events.json'
 import WorkspaceControls from './WorkspaceControls.jsx'
 import AssistancePanel from './AssistancePanel.jsx'
+import AlertsPanel from './AlertsPanel.jsx'
 import RecoveryPanel from './RecoveryPanel.jsx'
 import Investigation from './Investigation.jsx'
 import { CHANNELS, primarySource, formatTime, formatAmount, getOverview, filterEvents,
@@ -30,6 +31,7 @@ function Sidebar({ onPrivacy, connected }) {
       <a className="nav-link selected" href="#overview"><LayoutDashboard size={18} /> Overview</a>
       <a className="nav-link" href="#timeline"><Clock3 size={18} /> Event timeline</a>
       <a className="nav-link" href="#investigation"><Network size={18} /> Fraud investigation</a>
+      {connected&&<a className="nav-link" href="#alerts"><Bell size={18}/> ThreatGuard alerts</a>}
       {connected&&<a className="nav-link" href="#recovery"><Shield size={18}/> RecoveryBridge</a>}
       <button className="nav-link" onClick={onPrivacy}><Shield size={18} /> Data &amp; privacy</button>
     </div>
@@ -139,6 +141,7 @@ export default function App() {
         <div className="demo-notice"><Info size={18}/><div><strong>Synthetic car-rental scenario</strong><span>All events are unverified observations. No fraud verdicts or attack attribution have been made.</span></div></div>
         <WorkspaceControls snapshot={snapshot} onConnect={connect} onRefresh={refresh} fixtures={fixtures} token={token} onTokenChange={setToken} />
         <Stats events={events} snapshot={snapshot} />
+        {snapshot&&<AlertsPanel key={"alerts-"+snapshot.workspace_id} workspaceId={snapshot.workspace_id} token={token} workspaceRevision={snapshot.revision} assistanceRefresh={assistanceRefresh} onReview={id=>{setChannel('all');setSearch('');setSelectedId(id);document.getElementById('timeline')?.scrollIntoView({block:'start',behavior:'smooth'})}}/>}
         <section className="panel sources-panel" aria-label="Channel distribution">
           <div className="sources-title"><div><h2>Source distribution</h2><p>Events by reporting channel</p></div><button className="text-button" onClick={reset}>View all events <ArrowUpRight size={15}/></button></div>
           <div className="channel-distribution">{channelCounts(events).map(({channel:ch,count})=><button key={ch} className={`source-tile ${channel===ch?'active':''}`} aria-pressed={channel===ch} onClick={()=>{setChannel(channel===ch?'all':ch);document.getElementById('timeline').scrollIntoView({block:'start',behavior:'smooth'})}}><ChannelIcon channel={ch} size={17}/><div className="source-tile-text"><span>{CHANNELS[ch].label}</span><strong>{count} {count===1?'event':'events'}</strong></div></button>)}</div>

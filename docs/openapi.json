@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fraud Protection Platform",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "paths": {
     "/api/v1/events": {
@@ -601,6 +601,122 @@
         }
       }
     },
+    "/api/v1/demo/workspaces/{workspace_id}/alerts": {
+      "get": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Alerts",
+        "operationId": "alerts_api_v1_demo_workspaces__workspace_id__alerts_get",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertFeed"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/workspaces/{workspace_id}/alerts/{alert_id}/acknowledge": {
+      "post": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Acknowledge",
+        "operationId": "acknowledge_api_v1_demo_workspaces__workspace_id__alerts__alert_id__acknowledge_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertAcknowledgement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertFeed"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -623,6 +739,61 @@
   },
   "components": {
     "schemas": {
+      "AlertAcknowledgement": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision"
+        ],
+        "title": "AlertAcknowledgement"
+      },
+      "AlertFeed": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic_demo",
+            "title": "Mode",
+            "default": "synthetic_demo"
+          },
+          "policy_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Policy Version",
+            "default": "1.0"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision",
+            "default": 0
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/ThreatAlert"
+            },
+            "type": "array",
+            "title": "Alerts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id"
+        ],
+        "title": "AlertFeed"
+      },
       "AnswerInput": {
         "properties": {
           "answer_id": {
@@ -2593,6 +2764,148 @@
           "status"
         ],
         "title": "StepChange"
+      },
+      "ThreatAlert": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alert Id"
+          },
+          "anchor_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Anchor Event Id"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "sensitive_request",
+              "reported_disclosure",
+              "mail_auth_anomaly",
+              "candidate_match",
+              "assistance_disclosure",
+              "assistance_payment"
+            ],
+            "title": "Code"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "review",
+              "verify_first",
+              "protect_now"
+            ],
+            "title": "Priority"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "evidence_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Evidence Event Ids"
+          },
+          "direct_related_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Direct Related Event Ids"
+          },
+          "candidate_incident_id_at_creation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Incident Id At Creation"
+          },
+          "answer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Id"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Reference"
+          },
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          },
+          "verdict": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verdict",
+            "default": "unverified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alert_id",
+          "anchor_event_id",
+          "code",
+          "priority",
+          "title",
+          "instruction",
+          "created_at",
+          "evidence_event_ids"
+        ],
+        "title": "ThreatAlert"
       },
       "TransactionSource": {
         "properties": {

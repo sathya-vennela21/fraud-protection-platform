@@ -126,7 +126,7 @@ jobs:
           import psycopg
           temp = Path(os.environ["RUNNER_TEMP"])
           with psycopg.connect("postgresql://postgres:ci-only-dummy@127.0.0.1:5432/fraud_ci",autocommit=True) as conn:
-              for path in ["../database/migrations/001_uem_v1.sql","../database/migrations/002_integrated_workspace.sql","../database/tests/protected_role.sql"]:
+              for path in ["../database/migrations/001_uem_v1.sql","../database/migrations/002_integrated_workspace.sql","../database/migrations/003_threatguard_alerts.sql","../database/tests/protected_role.sql"]:
                   conn.execute(Path(path).read_text())
           token = secrets.token_urlsafe(32)
           (temp/"demo-token").write_text(token)
@@ -181,6 +181,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f database/migrations/001_uem_v1.sql
           psql -X -v ON_ERROR_STOP=1 -f database/tests/acceptance.sql
           psql -X -v ON_ERROR_STOP=1 -f database/migrations/002_integrated_workspace.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/migrations/003_threatguard_alerts.sql
           psql -X -v ON_ERROR_STOP=1 -f database/tests/protected_role.sql
       - uses: actions/setup-python@v5
         with:

@@ -41,3 +41,9 @@ assistance/recovery ledgers with forced RLS. The PostgreSQL adapter writes
 normalized UEM observations and the investigation snapshot in one transaction.
 See [protected integration](../docs/protected-integration.md) for restricted
 role setup and tests. Never deploy the disposable CI role.
+
+## ThreatGuard alerts
+
+Apply `003_threatguard_alerts.sql` after 001 and 002. The private owner-scoped
+feed is written atomically with the report or assistance answer. See
+[CE-05](../docs/threatguard-alerts.md) for the additional runtime-role grants.

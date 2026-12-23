@@ -35,7 +35,7 @@ def create_app(db_path: Path | None = None, access: AccessConfig | None = None) 
             raise RuntimeError("Unsupported access mode")
         yield
 
-    app = FastAPI(title="Fraud Protection Platform", version="0.6.0", lifespan=lifespan)
+    app = FastAPI(title="Fraud Protection Platform", version="0.7.0", lifespan=lifespan)
     if configuration.mode == "local":
         app.include_router(router)
         app.include_router(investigations_router)

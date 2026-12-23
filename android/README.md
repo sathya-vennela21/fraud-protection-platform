@@ -31,3 +31,11 @@ The mock repository builds the client submission JSON only. URL paths, fragments
 ## Connected debug demo
 
 Follow [the conventional integration setup](../docs/conventional-integration.md). Use adb reverse tcp:8000 tcp:8000, paste the dashboard workspace ID, affirm fictional-data consent and send the selected built-in sample. Edited report text is never transmitted.
+
+## ThreatGuard device alerts (debug only)
+
+Enter the connected workspace and optional protected-mode token, then opt in to
+foreground alert monitoring. The app requests notification permission when
+needed and polls the synthetic feed while resumed. The in-app alert feed works
+even if notifications are denied. See [CE-05 alert delivery](../docs/threatguard-alerts.md)
+for manual device acceptance and scope.

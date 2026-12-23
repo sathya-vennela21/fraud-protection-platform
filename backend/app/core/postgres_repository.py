@@ -5,7 +5,7 @@ from uuid import UUID
 from app.core.demo_repository import DemoRepository
 
 TABLES = ("events", "network_observations", "indicators", "demo_workspaces",
-          "demo_workspace_events", "demo_submissions", "demo_assistance", "demo_recovery")
+          "demo_workspace_events", "demo_submissions", "demo_assistance", "demo_recovery", "demo_alert_feeds")
 
 
 class PostgresRepository(DemoRepository):
