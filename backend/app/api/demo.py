@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from app.core.demo_repository import Conflict, MissingWorkspace
 from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
+from app.models.assistance import AnswerInput, AssistanceState
 
 router = APIRouter(prefix="/api/v1/demo/workspaces", tags=["local synthetic integration"])
 
@@ -40,5 +41,22 @@ def update(workspace_id: UUID, incident_id: UUID, body: IncidentUpdate, request:
         return request.app.state.demo_repository.update_incident(workspace_id, incident_id, body)
     except MissingWorkspace:
         raise HTTPException(404, "Demo workspace or incident not found") from None
+    except Conflict as exc:
+        raise HTTPException(409, str(exc)) from None
+
+@router.get("/{workspace_id}/assistance/{event_id}", response_model=AssistanceState)
+def assistance(workspace_id: UUID, event_id: UUID, request: Request):
+    try:
+        return request.app.state.demo_repository.assistance(workspace_id,event_id)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace or report not found") from None
+
+
+@router.post("/{workspace_id}/assistance/{event_id}/answers", response_model=AssistanceState)
+def answer(workspace_id: UUID, event_id: UUID, body: AnswerInput, request: Request):
+    try:
+        return request.app.state.demo_repository.answer(workspace_id,event_id,body)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace or report not found") from None
     except Conflict as exc:
         raise HTTPException(409, str(exc)) from None

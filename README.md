@@ -63,3 +63,10 @@ See [local integration setup](docs/conventional-integration.md). The new
 synthetic workspace runs correlation and protective guidance automatically,
 persists candidate incidents, and connects the dashboard and Android debug
 sample submission. Use loopback and fictional data only.
+
+## Interactive fraud assistance
+
+[CyberCopilot and ThreatGuard](docs/interactive-assistance.md) provide
+report-scoped structured questions and adaptive protective guidance in the
+connected dashboard, with persisted and revisable answers. No model training,
+verified fraud verdict or external action is performed.

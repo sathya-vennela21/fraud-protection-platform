@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fraud Protection Platform",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/api/v1/events": {
@@ -310,6 +310,122 @@
         }
       }
     },
+    "/api/v1/demo/workspaces/{workspace_id}/assistance/{event_id}": {
+      "get": {
+        "tags": [
+          "local synthetic integration"
+        ],
+        "summary": "Assistance",
+        "operationId": "assistance_api_v1_demo_workspaces__workspace_id__assistance__event_id__get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistanceState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/workspaces/{workspace_id}/assistance/{event_id}/answers": {
+      "post": {
+        "tags": [
+          "local synthetic integration"
+        ],
+        "summary": "Answer",
+        "operationId": "answer_api_v1_demo_workspaces__workspace_id__assistance__event_id__answers_post",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistanceState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -332,6 +448,90 @@
   },
   "components": {
     "schemas": {
+      "AnswerInput": {
+        "properties": {
+          "answer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Answer Id"
+          },
+          "question_id": {
+            "type": "string",
+            "enum": [
+              "sensitive_shared",
+              "unrecognized_payment",
+              "ongoing_contact",
+              "provider_contacted"
+            ],
+            "title": "Question Id"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unsure"
+            ],
+            "title": "Choice"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer_id",
+          "question_id",
+          "choice",
+          "expected_revision"
+        ],
+        "title": "AnswerInput"
+      },
+      "AnswerRecord": {
+        "properties": {
+          "answer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Answer Id"
+          },
+          "question_id": {
+            "type": "string",
+            "enum": [
+              "sensitive_shared",
+              "unrecognized_payment",
+              "ongoing_contact",
+              "provider_contacted"
+            ],
+            "title": "Question Id"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unsure"
+            ],
+            "title": "Choice"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer_id",
+          "question_id",
+          "choice",
+          "recorded_at"
+        ],
+        "title": "AnswerRecord"
+      },
       "AssessmentSignal": {
         "properties": {
           "code": {
@@ -374,6 +574,200 @@
           "observation"
         ],
         "title": "AssessmentSignal"
+      },
+      "AssistanceAction": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "basis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Basis"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Reference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "instruction",
+          "basis"
+        ],
+        "title": "AssistanceAction"
+      },
+      "AssistanceQuestion": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "enum": [
+              "sensitive_shared",
+              "unrecognized_payment",
+              "ongoing_contact",
+              "provider_contacted"
+            ],
+            "title": "Question Id"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "choices": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unsure"
+              ]
+            },
+            "type": "array",
+            "title": "Choices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question_id",
+          "prompt"
+        ],
+        "title": "AssistanceQuestion"
+      },
+      "AssistanceState": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "candidate_incident_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Incident Id"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic_demo",
+            "title": "Mode",
+            "default": "synthetic_demo"
+          },
+          "policy_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Policy Version",
+            "default": "1.0"
+          },
+          "verdict": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verdict",
+            "default": "unverified"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "insufficient_evidence",
+              "reported_sensitive_request",
+              "reported_disclosure",
+              "reported_unrecognized_payment"
+            ],
+            "title": "Stage"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "insufficient_evidence",
+              "review",
+              "verify_first",
+              "protect_now"
+            ],
+            "title": "Priority"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssistanceQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerRecord"
+            },
+            "type": "array",
+            "title": "Answers"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/AssistanceAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "observations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Observations"
+          },
+          "recovery_review_recommended": {
+            "type": "boolean",
+            "title": "Recovery Review Recommended"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "event_id",
+          "revision",
+          "stage",
+          "priority",
+          "question",
+          "answers",
+          "actions",
+          "observations",
+          "recovery_review_recommended"
+        ],
+        "title": "AssistanceState"
       },
       "CallSource": {
         "properties": {

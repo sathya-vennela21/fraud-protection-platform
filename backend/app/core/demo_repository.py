@@ -8,6 +8,8 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
+from app.models.assistance import AnswerInput, AnswerRecord
+from app.services.assistance import view
 from app.services.normalisation import normalise
 from app.services.orchestrator import append_event
 
@@ -34,6 +36,12 @@ class DemoRepository:
             conn.executescript("""
                 CREATE TABLE IF NOT EXISTS demo_workspaces (
                     workspace_id TEXT PRIMARY KEY, snapshot TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS demo_assistance (
+                    workspace_id TEXT NOT NULL REFERENCES demo_workspaces(workspace_id),
+                    event_id TEXT NOT NULL,
+                    history TEXT NOT NULL,
+                    PRIMARY KEY(workspace_id,event_id)
                 );
                 CREATE TABLE IF NOT EXISTS demo_submissions (
                     workspace_id TEXT NOT NULL REFERENCES demo_workspaces(workspace_id),
@@ -105,3 +113,44 @@ class DemoRepository:
             })
             self._save(conn, updated)
             return updated
+
+    def _assistance_context(self, conn, workspace_id, event_id):
+        workspace = self._read(conn, workspace_id)
+        event = next((e for e in workspace.events if e.event_id == event_id), None)
+        if event is None:
+            raise MissingWorkspace()
+        row = conn.execute("SELECT history FROM demo_assistance WHERE workspace_id=? AND event_id=?",
+                           (str(workspace_id),str(event_id))).fetchone()
+        history = [AnswerRecord.model_validate(a) for a in json.loads(row[0])] if row else []
+        return workspace, event, history
+
+    def assistance(self, workspace_id: UUID, event_id: UUID):
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN")
+            return view(*self._assistance_context(conn, workspace_id, event_id))
+
+    def answer(self, workspace_id: UUID, event_id: UUID, body: AnswerInput):
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            workspace,event,history = self._assistance_context(conn, workspace_id, event_id)
+            state = view(workspace,event,history)
+            prior = next((a for a in history if a.answer_id == body.answer_id),None)
+            if prior:
+                if prior.question_id != body.question_id or prior.choice != body.choice:
+                    raise Conflict("Answer ID already used for different content")
+                return state
+            if state.revision != body.expected_revision:
+                raise Conflict("Assistance changed; refresh and retry")
+            allowed = {a.question_id for a in state.answers}
+            if state.question:
+                allowed.add(state.question.question_id)
+            if body.question_id not in allowed:
+                raise Conflict("Answer the current question first")
+            if len(history) >= 30:
+                raise Conflict("Demo assistance answer history limit reached")
+            history.append(AnswerRecord(answer_id=body.answer_id,question_id=body.question_id,
+                                        choice=body.choice,recorded_at=datetime.now(timezone.utc)))
+            conn.execute("""INSERT INTO demo_assistance VALUES (?,?,?)
+                ON CONFLICT(workspace_id,event_id) DO UPDATE SET history=excluded.history""",
+                (str(workspace_id),str(event_id),json.dumps([a.model_dump(mode="json") for a in history])))
+            return view(workspace,event,history)
