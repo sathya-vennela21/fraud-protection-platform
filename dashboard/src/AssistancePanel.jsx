@@ -6,7 +6,7 @@ const CHOICES = {yes:'Yes', no:'No', unsure:'Not sure'}
 const QUESTIONS = {sensitive_shared:'Sensitive details shared',unrecognized_payment:'Unrecognized payment',ongoing_contact:'Ongoing interaction',provider_contacted:'Provider contacted'}
 const PRIORITIES = {protect_now:'Protect the affected account now',verify_first:'Verify before continuing',review:'Review the evidence',insufficient_evidence:'Insufficient evidence'}
 
-export default function AssistancePanel({workspaceId,event}) {
+export default function AssistancePanel({workspaceId,event,onChange}) {
   const [state,setState] = useState(null)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
@@ -28,6 +28,7 @@ export default function AssistancePanel({workspaceId,event}) {
       if (data.mode!=='synthetic_demo'||data.event_id!==event.event_id||data.workspace_id!==workspaceId||!Number.isInteger(data.revision)) throw new Error('Unexpected response.')
       if (current===sequence.current) {
         setState(data);retry.current=null
+        if (method==='POST') onChange?.()
       }
     } catch (e) {
       if (current===sequence.current) setError(e.message || 'Local assistance unavailable.')

@@ -76,3 +76,10 @@ Select a report in a connected workspace to access CyberCopilot questions
 and adaptive ThreatGuard guidance. Only structured yes/no/not-sure answers
 are accepted. Answers are revisable and scoped to the selected report.
 See [interactive assistance](../docs/interactive-assistance.md).
+
+## RecoveryBridge
+
+In connected mode, select a report to view its candidate-group evidence
+register, conditional recovery steps, review summary and local JSON export.
+Statuses are user-reported and stored for the selected report. See
+[RecoveryBridge](../docs/recovery-bridge.md).

@@ -70,3 +70,10 @@ sample submission. Use loopback and fictional data only.
 report-scoped structured questions and adaptive protective guidance in the
 connected dashboard, with persisted and revisable answers. No model training,
 verified fraud verdict or external action is performed.
+
+## RecoveryBridge
+
+[Evidence register and recovery checklist](docs/recovery-bridge.md) organizes
+candidate-group event metadata, tracks user-reported material availability and
+recovery progress, and exports a local synthetic review packet. No evidence
+file upload or external submission is supported.

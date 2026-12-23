@@ -5,6 +5,7 @@ import { ShieldCheck, LayoutDashboard, ListFilter, Search, Clock3, Globe, Phone,
 import fixtures from './data/events.json'
 import WorkspaceControls from './WorkspaceControls.jsx'
 import AssistancePanel from './AssistancePanel.jsx'
+import RecoveryPanel from './RecoveryPanel.jsx'
 import Investigation from './Investigation.jsx'
 import { CHANNELS, primarySource, formatTime, formatAmount, getOverview, filterEvents,
   pickSelected, channelCounts, humanise } from './eventModel.js'
@@ -21,7 +22,7 @@ function SectionTitle({ children, icon: Icon }) {
 }
 function Field({ label, children }) { return <div className="field"><dt>{label}</dt><dd>{children ?? 'Not reported'}</dd></div> }
 
-function Sidebar({ onPrivacy }) {
+function Sidebar({ onPrivacy, connected }) {
   return <aside className="sidebar">
     <a href="#overview" className="brand" aria-label="Fraud Protection home"><span className="brand-mark"><ShieldCheck size={26} strokeWidth={2} /></span><span><strong>Fraud Protection</strong><small>Investigation workspace</small></span></a>
     <div className="sidebar-group">
@@ -29,6 +30,7 @@ function Sidebar({ onPrivacy }) {
       <a className="nav-link selected" href="#overview"><LayoutDashboard size={18} /> Overview</a>
       <a className="nav-link" href="#timeline"><Clock3 size={18} /> Event timeline</a>
       <a className="nav-link" href="#investigation"><Network size={18} /> Fraud investigation</a>
+      {connected&&<a className="nav-link" href="#recovery"><Shield size={18}/> RecoveryBridge</a>}
       <button className="nav-link" onClick={onPrivacy}><Shield size={18} /> Data &amp; privacy</button>
     </div>
     <div className="sidebar-bottom">
@@ -110,6 +112,8 @@ function PrivacyDialog({ dialogRef }) {
 
 export default function App() {
   const [snapshot,setSnapshot] = useState(null)
+  const [assistanceRefresh,setAssistanceRefresh] = useState(0)
+  const onAssistanceChange = useCallback(()=>setAssistanceRefresh(v=>v+1),[])
   const events = snapshot?.events ?? fixtures
   const connect = useCallback(next => { setSnapshot(next); setChannel('all'); setSearch(''); setOrder('oldest'); setSelectedId(null) },[])
   const refresh = useCallback(next => setSnapshot(current=>current?.workspace_id===next.workspace_id && next.revision>=current.revision?next:current),[])
@@ -126,7 +130,7 @@ export default function App() {
   }
   const reset = () => { setChannel('all');setSearch('');setOrder('oldest');setSelectedId(events[0]?.event_id) }
   return <div className="app-shell">
-    <Sidebar onPrivacy={()=>privacyRef.current.showModal()} />
+    <Sidebar connected={!!snapshot&&!!selectedEvent} onPrivacy={()=>privacyRef.current.showModal()} />
     <main className="main" id="overview">
       <header className="topbar"><div className="breadcrumb"><span>Workspace</span><ChevronRight size={15}/><strong>Event overview</strong></div><button className="top-info" onClick={()=>privacyRef.current.showModal()}><ShieldCheck size={17}/><span>Demo data only</span></button></header>
       <div className="content">
@@ -156,7 +160,8 @@ export default function App() {
           </section>
           <EventDetail event={selectedEvent} incident={snapshot?.incidents.find(c=>c.event_ids.includes(selectedEvent?.event_id))}/>
         </div>
-        {snapshot&&selectedEvent&&<AssistancePanel key={snapshot.workspace_id+selectedEvent.event_id} workspaceId={snapshot.workspace_id} event={selectedEvent}/>}
+        {snapshot&&selectedEvent&&<AssistancePanel key={snapshot.workspace_id+selectedEvent.event_id} workspaceId={snapshot.workspace_id} event={selectedEvent} onChange={onAssistanceChange}/>}
+        {snapshot&&selectedEvent&&<RecoveryPanel key={snapshot.workspace_id+selectedEvent.event_id} workspaceId={snapshot.workspace_id} event={selectedEvent} workspaceRevision={snapshot.revision} assistanceRefresh={assistanceRefresh}/>}
         <Investigation events={events} live={!!snapshot} liveResult={snapshot?.assessment} />
         <footer className="footer"><span>Fraud Protection Platform · Local MVP</span><span>Schema v1.0 • Synthetic only</span></footer>
       </div>

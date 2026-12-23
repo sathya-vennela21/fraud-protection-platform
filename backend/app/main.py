@@ -21,7 +21,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         app.state.demo_repository.initialise()
         yield
 
-    app = FastAPI(title="Fraud Protection Platform", version="0.4.0", lifespan=lifespan)
+    app = FastAPI(title="Fraud Protection Platform", version="0.5.0", lifespan=lifespan)
     app.include_router(router)
     app.include_router(investigations_router)
     app.include_router(demo_router)

@@ -10,6 +10,8 @@ from uuid import UUID, uuid4
 from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
 from app.models.assistance import AnswerInput, AnswerRecord
 from app.services.assistance import view
+from app.models.recovery import RecoveryRecord, RecoveryUpdate
+from app.services.recovery import build as build_recovery
 from app.services.normalisation import normalise
 from app.services.orchestrator import append_event
 
@@ -38,6 +40,12 @@ class DemoRepository:
                     workspace_id TEXT PRIMARY KEY, snapshot TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS demo_assistance (
+                    workspace_id TEXT NOT NULL REFERENCES demo_workspaces(workspace_id),
+                    event_id TEXT NOT NULL,
+                    history TEXT NOT NULL,
+                    PRIMARY KEY(workspace_id,event_id)
+                );
+                CREATE TABLE IF NOT EXISTS demo_recovery (
                     workspace_id TEXT NOT NULL REFERENCES demo_workspaces(workspace_id),
                     event_id TEXT NOT NULL,
                     history TEXT NOT NULL,
@@ -154,3 +162,44 @@ class DemoRepository:
                 ON CONFLICT(workspace_id,event_id) DO UPDATE SET history=excluded.history""",
                 (str(workspace_id),str(event_id),json.dumps([a.model_dump(mode="json") for a in history])))
             return view(workspace,event,history)
+
+    def _recovery_context(self, conn, workspace_id, event_id):
+        workspace, event, answers = self._assistance_context(conn, workspace_id, event_id)
+        assistance = view(workspace, event, answers)
+        row = conn.execute("SELECT history FROM demo_recovery WHERE workspace_id=? AND event_id=?",
+                           (str(workspace_id), str(event_id))).fetchone()
+        history = [RecoveryRecord.model_validate(r) for r in json.loads(row[0])] if row else []
+        return workspace, event, assistance, history
+
+    def recovery(self, workspace_id: UUID, event_id: UUID):
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN")
+            return build_recovery(*self._recovery_context(conn, workspace_id, event_id))
+
+    def update_recovery(self, workspace_id: UUID, event_id: UUID, body: RecoveryUpdate):
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            workspace, event, assistance, history = self._recovery_context(conn, workspace_id, event_id)
+            state = build_recovery(workspace, event, assistance, history)
+            prior = next((r for r in history if r.update_id == body.update_id), None)
+            if prior:
+                if prior.change != body.change:
+                    raise Conflict("Recovery update ID already used for different content")
+                return state
+            if (body.expected_revision != state.revision or
+                body.expected_workspace_revision != state.workspace_revision or
+                body.expected_assistance_revision != state.assistance_revision):
+                raise Conflict("Recovery context changed; refresh and retry")
+            change = body.change
+            if change.kind == "evidence" and change.event_id not in {e.event_id for e in state.evidence}:
+                raise MissingWorkspace()
+            if change.kind == "step" and change.step_id not in {s.step_id for s in state.steps}:
+                raise Conflict("Recovery step is not currently applicable")
+            if len(history) >= 250:
+                raise Conflict("Demo recovery history limit reached")
+            history.append(RecoveryRecord(update_id=body.update_id, change=change,
+                                          recorded_at=datetime.now(timezone.utc)))
+            conn.execute("""INSERT INTO demo_recovery VALUES (?,?,?)
+                ON CONFLICT(workspace_id,event_id) DO UPDATE SET history=excluded.history""",
+                (str(workspace_id), str(event_id), json.dumps([r.model_dump(mode="json") for r in history])))
+            return build_recovery(workspace, event, assistance, history)
