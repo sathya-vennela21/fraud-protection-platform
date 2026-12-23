@@ -1,0 +1,70 @@
+import React, { useState } from 'react'
+import { ChevronRight, ShieldAlert, Link2, Clock3 } from 'lucide-react'
+import snapshots from './data/investigation.json'
+import { CHANNELS, formatTime, humanise } from './eventModel.js'
+
+const PRIORITIES = {
+  verify_first: 'Verify before sharing',
+  protect_now: 'Protect the affected account now',
+  review: 'Review the evidence',
+  insufficient_evidence: 'Insufficient evidence',
+}
+
+export default function Investigation({ events }) {
+  const [window, setWindow] = useState('before_disclosure')
+  const result = snapshots[window]
+  const byId = new Map(events.map(event => [event.event_id, event]))
+  const eventLabel = id => {
+    const e = byId.get(id)
+    return e ? `${CHANNELS[e.event_type].label} · ${formatTime(e.occurred_at)} IST` : 'Unknown event'
+  }
+  return <section className="panel investigation-panel" id="investigation" aria-label="Fraud investigation demo">
+    <div className="panel-head"><div><h2>Fraud investigation</h2><p>Replay the evidence before and after the reported disclosure.</p></div><span className="pill">Rules v{result.rules_version}</span></div>
+    <div className="investigation-body">
+      <div className="investigation-toggle" role="group" aria-label="Investigation window">
+        <button aria-pressed={window==='before_disclosure'} onClick={()=>setWindow('before_disclosure')}>Before disclosure</button>
+        <button aria-pressed={window==='full_window'} onClick={()=>setWindow('full_window')}>After reported disclosure</button>
+      </div>
+      <div className={`investigation-status ${result.priority}`} aria-live="polite">
+        <ShieldAlert size={23} aria-hidden="true"/>
+        <div><strong>{PRIORITIES[result.priority]}</strong><p>Unverified observation · Protective attention, not a fraud probability.</p></div>
+      </div>
+      <div className="investigation-metrics">
+        <div><strong>{result.event_ids.length}</strong><span>Events assessed</span></div>
+        <div><strong>{result.candidate_links.length}</strong><span>Direct candidate links</span></div>
+        <div><strong>{result.unlinked_event_ids.length}</strong><span>Unlinked events</span></div>
+      </div>
+      <div className="investigation-grid">
+        <section className="investigation-subpanel" aria-label="Evidence and candidate links">
+          <h3><Link2 size={17}/> Candidate relationships</h3>
+          <p className="muted small">Exact shared identifiers within {result.link_window_seconds/60} minutes. Matches may be benign.</p>
+          <ul className="link-list">{result.candidate_links.map(link => <li key={link.left_event_id+link.right_event_id}>
+            <div className="link-title"><strong>{eventLabel(link.left_event_id)}</strong><ChevronRight size={14} aria-hidden="true"/><strong>{eventLabel(link.right_event_id)}</strong></div>
+            {link.matches.map(m=><div className="match-evidence" key={m.kind+m.left.value}>
+              <span className="pill">{humanise(m.kind)}</span><code>{m.left.value}</code>
+              <small>{m.left.field_path} ↔ {m.right.field_path}</small>
+            </div>)}
+            <small className="muted"><Clock3 size={12} aria-hidden="true"/> {Math.round(link.gap_seconds/60)} min apart</small>
+          </li>)}</ul>
+          {result.unlinked_event_ids.length>0 && <div className="unlinked-notice"><strong>Separate observations</strong>
+            {result.unlinked_event_ids.map(id=><p key={id}>{eventLabel(id)} — no direct matching evidence.</p>)}
+            <p>These are not attributed to the candidate chain.</p>
+          </div>}
+        </section>
+        <section className="investigation-subpanel" aria-label="Protective guidance">
+          <h3><ShieldAlert size={17}/> Protective guidance</h3>
+          <ul className="signal-list">{result.signals.map(signal=><li key={signal.event_id+signal.code}>
+            <small>{eventLabel(signal.event_id)}</small><p>{signal.observation}</p>
+          </li>)}</ul>
+          <ol className="action-list">{result.actions.map(action=><li key={action.code}>
+            <p>{action.instruction}</p><small>Based on: {action.evidence_event_ids.map(eventLabel).join(' · ')}</small>
+          </li>)}</ol>
+        </section>
+      </div>
+      <details className="investigation-limitations">
+        <summary>Assessment limitations</summary><ul>{result.limitations.map(note=><li key={note}>{note}</li>)}</ul>
+      </details>
+      <p className="muted small">Offline replay of backend-generated synthetic snapshots. No live API requests or automated actions.</p>
+    </div>
+  </section>
+}

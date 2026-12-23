@@ -5,7 +5,11 @@ Building an AI-assisted cybersecurity platform that detects, correlates, and mit
 
 Detect the signal. Connect the attack. Guide the person. Reduce the damage.
 
-Day 1 implements a common event model and local ingestion API. No threat detection, correlation, or attack classification yet.
+Day 1 implements a common event model and local ingestion API.
+
+## Day 2 — Explainable investigation (no AI training)
+
+[Day 2 contract](docs/day-2.md): read-only correlation of explicitly selected synthetic events, evidence-linked protective guidance and an offline dashboard replay. No confirmed fraud classifications, CVE/TTP mapping or automatic response.
 
 ## Quick start (Windows PowerShell)
 
@@ -39,7 +43,9 @@ The tests are also compatible with pytest if installed.
 - examples/ — fictional car-rental and supplemental channel fixtures
 - docs/day-1.md — architecture, data contract, scope and deferred work
 - docs/openapi.json — generated API contract
-- android/ and dashboard/ — reserved folders for later milestones
+- android/ — local event-report preview
+- dashboard/ — synthetic event timeline and investigation replay
+- backend/app/services/investigation.py — deterministic cross-channel candidate links and rule-based protective guidance
 
 ## Local development only
 
@@ -49,4 +55,4 @@ The database resides in backend/data/events.sqlite3 when started from backend/ a
 
 ## Roadmap boundary
 
-Later milestones implement detection, evidence ingestion, FraudGraph, AttackSense, CVE references, attack-pattern assessment and TTP mapping, and then assisted protection/recovery. These intelligence fields are deliberately not implemented on Day 1.
+Day 2 starts FraudGraph with direct, unverified candidate links; later milestones implement scoped incident persistence, secure evidence ingestion, AttackSense, CVE references, attack-pattern assessment and TTP mapping, and a full assisted protection/recovery workflow.

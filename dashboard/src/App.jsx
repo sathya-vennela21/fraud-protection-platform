@@ -3,6 +3,7 @@ import { ShieldCheck, LayoutDashboard, ListFilter, Search, Clock3, Globe, Phone,
   Mail, CreditCard, Bell, ChevronRight, Network, Fingerprint, X, Info, Database,
   Shield, Inbox, ArrowUpRight, ChevronDown, Eye, Check, CircleDot } from 'lucide-react'
 import events from './data/events.json'
+import Investigation from './Investigation.jsx'
 import { CHANNELS, primarySource, formatTime, formatAmount, getOverview, filterEvents,
   pickSelected, channelCounts, humanise } from './eventModel.js'
 
@@ -26,6 +27,7 @@ function Sidebar({ onPrivacy }) {
       <span className="sidebar-label">Workspace</span>
       <a className="nav-link selected" href="#overview"><LayoutDashboard size={18} /> Overview</a>
       <a className="nav-link" href="#timeline"><Clock3 size={18} /> Event timeline</a>
+      <a className="nav-link" href="#investigation"><Network size={18} /> Fraud investigation</a>
       <button className="nav-link" onClick={onPrivacy}><Shield size={18} /> Data &amp; privacy</button>
     </div>
     <div className="sidebar-bottom">
@@ -40,7 +42,7 @@ function Stats() {
     { label: 'Events received', value: overview.total, sub: 'Synthetic event records', icon: Inbox, tone: 'teal' },
     { label: 'Source channels', value: `${overview.channels}/6`, sub: 'All supported channels', icon: Network, tone: 'blue' },
     { label: 'Unique indicators', value: overview.indicators, sub: 'Distinct type/value pairs', icon: Fingerprint, tone: 'violet' },
-    { label: 'Incidents linked', value: overview.incidents, sub: 'Correlation not enabled', icon: Shield, tone: 'neutral' },
+    { label: 'Incidents linked', value: overview.incidents, sub: 'No confirmed incidents', icon: Shield, tone: 'neutral' },
   ]
   return <section className="stats" aria-label="Summary metrics">{stats.map(({ label, value, sub, icon: Icon, tone }) =>
     <article key={label} className="stat-card"><div className="stat-top"><span>{label}</span><span className={`stat-icon ${tone}`}><Icon size={19} strokeWidth={1.8} /></span></div><strong className="stat-value">{value}</strong><p>{sub}</p></article>
@@ -89,7 +91,7 @@ function EventDetail({ event }) {
         <SectionTitle icon={Fingerprint}>Extracted indicators ({event.indicators.length})</SectionTitle>
         {event.indicators.length ? <ul className="indicators">{event.indicators.map((indicator,i)=><li key={i}><Pill>{humanise(indicator.kind)}</Pill><div><span className="indicator-value">{indicator.value}</span><small>{humanise(indicator.provenance)} · {indicator.field_path}{indicator.role ? ` · ${humanise(indicator.role)}` : ''}</small></div></li>)}</ul> : <p className="muted">No indicators extracted.</p>}
       </div>
-      <div className="detail-segment assessment"><SectionTitle icon={ShieldCheck}>Assessment</SectionTitle><dl className="fields"><Field label="Risk score">{event.risk_score == null ? 'Not assessed' : event.risk_score}</Field><Field label="Incident">{event.incident_id ?? 'Not linked'}</Field></dl><p className="muted small">Detection and correlation are future milestones.</p></div>
+      <div className="detail-segment assessment"><SectionTitle icon={ShieldCheck}>Assessment</SectionTitle><dl className="fields"><Field label="Risk score">{event.risk_score == null ? 'Not assessed' : event.risk_score}</Field><Field label="Incident">{event.incident_id ?? 'Not linked'}</Field></dl><p className="muted small">Raw events are unchanged; candidate links and protective guidance appear in Fraud investigation.</p></div>
       <div className="record-id"><span>Event ID</span><code>{event.event_id}</code></div>
     </div>
   </section>
@@ -122,7 +124,7 @@ export default function App() {
     <main className="main" id="overview">
       <header className="topbar"><div className="breadcrumb"><span>Workspace</span><ChevronRight size={15}/><strong>Event overview</strong></div><button className="top-info" onClick={()=>privacyRef.current.showModal()}><ShieldCheck size={17}/><span>Demo data only</span></button></header>
       <div className="content">
-        <div className="page-title"><div><h1>Event overview</h1><p>Review reported signals across channels before correlation.</p></div><div className="date-tag"><Clock3 size={15}/> 20 Dec 2026 · IST</div></div>
+        <div className="page-title"><div><h1>Event overview</h1><p>Review reported signals across channels and replay the investigation.</p></div><div className="date-tag"><Clock3 size={15}/> 20 Dec 2026 · IST</div></div>
         <div className="demo-notice"><Info size={18}/><div><strong>Synthetic car-rental scenario</strong><span>All events are unverified observations. No fraud verdicts or attack attribution have been made.</span></div></div>
         <Stats />
         <section className="panel sources-panel" aria-label="Channel distribution">
@@ -147,6 +149,7 @@ export default function App() {
           </section>
           <EventDetail event={selectedEvent}/>
         </div>
+        <Investigation events={events} />
         <footer className="footer"><span>Fraud Protection Platform · Local MVP</span><span>Schema v1.0 • No live data</span></footer>
       </div>
     </main>

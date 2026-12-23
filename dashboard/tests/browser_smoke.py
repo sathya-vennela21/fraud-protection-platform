@@ -16,6 +16,17 @@ with sync_playwright() as p:
     assert page.locator(".detail-panel").get_by_text("192.0.2.12", exact=True).count() >= 1
     assert page.locator(".detail-panel").get_by_text("Not assessed", exact=True).count() == 1
 
+    investigation = page.get_by_role("region", name="Fraud investigation demo")
+    assert investigation.get_by_text("Verify before sharing", exact=True).is_visible()
+    assert investigation.locator(".link-list > li").count() == 7
+    investigation.get_by_role("button", name="After reported disclosure").click()
+    assert investigation.get_by_text("Protect the affected account now", exact=True).is_visible()
+    assert investigation.get_by_text("Separate observations", exact=True).is_visible()
+    assert investigation.locator(".unlinked-notice").get_by_text("Transaction · 10:12 IST — no direct matching evidence.", exact=True).count() == 1
+    investigation.get_by_role("button", name="Before disclosure").click()
+    assert investigation.get_by_text("Verify before sharing", exact=True).is_visible()
+    assert investigation.get_by_text("Separate observations", exact=True).count() == 0
+
     page.get_by_role("button", name="SMS 1 event").click()
     assert page.locator(".event-row").count() == 1
     assert page.locator(".detail-panel").get_by_role("heading", name="SMS report").count() == 1

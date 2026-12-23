@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fraud Protection Platform",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "paths": {
     "/api/v1/events": {
@@ -89,6 +89,47 @@
         }
       }
     },
+    "/api/v1/investigations/assess": {
+      "post": {
+        "tags": [
+          "investigations"
+        ],
+        "summary": "Assess Selection",
+        "operationId": "assess_selection_api_v1_investigations_assess_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestigationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationAssessment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -111,6 +152,49 @@
   },
   "components": {
     "schemas": {
+      "AssessmentSignal": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "sensitive_request",
+              "reported_disclosure",
+              "mail_auth_anomaly"
+            ],
+            "title": "Code"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "sms",
+              "call",
+              "email",
+              "transaction",
+              "notification"
+            ],
+            "title": "Channel"
+          },
+          "observation": {
+            "type": "string",
+            "title": "Observation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "event_id",
+          "channel",
+          "observation"
+        ],
+        "title": "AssessmentSignal"
+      },
       "CallSource": {
         "properties": {
           "application": {
@@ -187,6 +271,67 @@
           "channel"
         ],
         "title": "CallSource"
+      },
+      "CandidateLink": {
+        "properties": {
+          "left_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Left Event Id"
+          },
+          "right_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Right Event Id"
+          },
+          "left_channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "sms",
+              "call",
+              "email",
+              "transaction",
+              "notification"
+            ],
+            "title": "Left Channel"
+          },
+          "right_channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "sms",
+              "call",
+              "email",
+              "transaction",
+              "notification"
+            ],
+            "title": "Right Channel"
+          },
+          "gap_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Gap Seconds"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/MatchEvidence"
+            },
+            "type": "array",
+            "title": "Matches"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "left_event_id",
+          "right_event_id",
+          "left_channel",
+          "right_channel",
+          "gap_seconds",
+          "matches"
+        ],
+        "title": "CandidateLink"
       },
       "Context": {
         "properties": {
@@ -712,6 +857,147 @@
         ],
         "title": "Indicator"
       },
+      "InvestigationAssessment": {
+        "properties": {
+          "rules_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Rules Version",
+            "default": "1.0"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic_demo",
+            "title": "Mode",
+            "default": "synthetic_demo"
+          },
+          "verdict": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verdict",
+            "default": "unverified"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "insufficient_evidence",
+              "review",
+              "verify_first",
+              "protect_now"
+            ],
+            "title": "Priority"
+          },
+          "link_window_seconds": {
+            "type": "integer",
+            "const": 1800,
+            "title": "Link Window Seconds",
+            "default": 1800
+          },
+          "event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Event Ids"
+          },
+          "candidate_links": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateLink"
+            },
+            "type": "array",
+            "title": "Candidate Links"
+          },
+          "unlinked_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Unlinked Event Ids"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ProtectiveAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "priority",
+          "event_ids",
+          "candidate_links",
+          "unlinked_event_ids",
+          "signals",
+          "actions",
+          "limitations"
+        ],
+        "title": "InvestigationAssessment"
+      },
+      "InvestigationRequest": {
+        "properties": {
+          "event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Event Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_ids"
+        ],
+        "title": "InvestigationRequest"
+      },
+      "MatchEvidence": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "url_origin",
+              "phone",
+              "email"
+            ],
+            "title": "Kind"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Indicator"
+          },
+          "right": {
+            "$ref": "#/components/schemas/Indicator"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "left",
+          "right"
+        ],
+        "title": "MatchEvidence"
+      },
       "NetworkObservation": {
         "properties": {
           "role": {
@@ -853,6 +1139,34 @@
           "channel"
         ],
         "title": "NotificationSource"
+      },
+      "ProtectiveAction": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "evidence_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Evidence Event Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "instruction",
+          "evidence_event_ids"
+        ],
+        "title": "ProtectiveAction"
       },
       "SMSSource": {
         "properties": {

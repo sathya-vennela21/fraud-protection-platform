@@ -58,3 +58,7 @@ Run the preview server in a separate terminal. The browser check covers navigati
 A later contribution will implement authenticated, owner-scoped event list and detail APIs; use an API adapter and an explicit opt-in to live data. Do not simply expose the local Day 1 server or replace fixtures with real reports. Evidence, alerts, graphs, correlation and CVE/TTP assessment are outside Day 1. The security foundation must be applied before real data is processed.
 
 Branch scope: dashboard/ only. Merge after the Day 1 backend PR; the static demo can be reviewed independently.
+
+## Day 2 — Investigation replay
+
+The Fraud investigation panel switches between two backend-generated synthetic windows, before and after reported disclosure. It shows direct candidate matches, separate unlinked observations and evidence-backed protective actions. No live API calls, model or external enrichment. Regenerate from the repository root with `python dashboard/scripts/regenerate_investigation.py` after regenerating event fixtures; the backend test checks exact equality to the engine. See [Day 2 contract](../docs/day-2.md).
