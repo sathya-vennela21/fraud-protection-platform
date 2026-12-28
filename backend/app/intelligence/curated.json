@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "reviewed_on": "2026-12-28",
+  "social_engineering": [
+    {"id": "SE-01", "name": "Reported urgency or time pressure", "attributes": {"observation": "Reporter describes a demand to act before independent verification."}},
+    {"id": "SE-02", "name": "Reported claimed authority", "attributes": {"observation": "Reporter describes a claim to represent a trusted organization or official."}},
+    {"id": "SE-03", "name": "Reported sensitive information request", "attributes": {"observation": "Reporter describes a request for authentication or payment information; actual secret values are not needed."}},
+    {"id": "SE-04", "name": "Reported intimidation", "attributes": {"observation": "Reporter describes threatened consequences for not complying."}},
+    {"id": "SE-05", "name": "Reported attractive reward", "attributes": {"observation": "Reporter describes an unexpected benefit conditional on action."}},
+    {"id": "SE-06", "name": "Reported isolation or secrecy", "attributes": {"observation": "Reporter describes being discouraged from independent advice or verification."}},
+    {"id": "SE-07", "name": "Reported request to move channels", "attributes": {"observation": "Reporter describes a request to switch to another communication channel."}},
+    {"id": "SE-08", "name": "Reported remote-access or installation request", "attributes": {"observation": "Reporter describes a request to install software or grant remote access."}}
+  ],
+  "demo_indicators": [
+    {"id": "DEMO-IOC-01", "name": "Synthetic website domain", "attributes": {"type": "domain", "value": "rental-demo.invalid"}},
+    {"id": "DEMO-IOC-02", "name": "Synthetic sender domain", "attributes": {"type": "domain", "value": "support-demo.invalid"}}
+  ],
+  "demo_incidents": [
+    {"id": "DEMO-SC-01", "name": "Fictional car-rental fraud concern", "attributes": {"channels": ["web", "call", "sms", "transaction"], "outcome": "synthetic_suspected_fraud"}},
+    {"id": "DEMO-SC-02", "name": "Fictional legitimate booking and payment", "attributes": {"channels": ["web", "email", "transaction"], "outcome": "synthetic_benign"}},
+    {"id": "DEMO-SC-03", "name": "Fictional unverified account alert", "attributes": {"channels": ["sms", "notification"], "outcome": "synthetic_unknown"}}
+  ]
+}

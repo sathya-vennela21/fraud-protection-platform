@@ -1,0 +1,88 @@
+name: CE-11 intelligence refresh
+
+on:
+  pull_request:
+    paths:
+      - 'backend/app/intelligence/**'
+      - 'backend/tests/test_intelligence.py'
+      - '.github/workflows/intelligence-refresh.yml'
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: 'Start a new catalog instead of restoring last successful artifact (review required)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ce11-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate intake with offline fixtures
+        working-directory: backend
+        run: python -m unittest tests.test_intelligence -v
+      - name: Restore most recent successful main-branch snapshot
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.bootstrap != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p backend/data/intelligence
+          prior="$(gh run list --workflow intelligence-refresh.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "$prior" ]; then
+            if ! gh run download "$prior" --name intelligence-catalog --dir backend/data/intelligence ||
+                ! test -s backend/data/intelligence/catalog.sqlite3; then
+              echo "::error::Previous successful snapshot could not be restored. Review the artifact and explicitly dispatch with bootstrap=true if recovery is intended."
+              exit 1
+            fi
+          else
+            echo 'No prior successful main snapshot; initial intake.'
+          fi
+      - name: Refresh reviewed public reference sources
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data/intelligence
+          python -m app.intelligence refresh --live > data/intelligence/status.json
+          python - <<'PY'
+          import json
+          report = json.load(open("data/intelligence/status.json"))
+          for item in report["sources"]:
+              snapshot = item["snapshot"] or {}
+              print(item["source_id"], item["status"], snapshot.get("version"), snapshot.get("record_count"))
+          PY
+      - name: Publish validated snapshot (no Git or deployment writes)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: intelligence-catalog
+          path: |
+            backend/data/intelligence/catalog.sqlite3
+            backend/data/intelligence/status.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish failure status separately
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: intelligence-refresh-diagnostics
+          path: backend/data/intelligence/status.json
+          if-no-files-found: ignore
+          retention-days: 7

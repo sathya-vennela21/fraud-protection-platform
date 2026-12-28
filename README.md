@@ -100,3 +100,12 @@ findings in the existing workspace assessment and exposes them in the dashboard.
 It remains offline and deterministic. No AI, real-data monitoring, reputation
 lookups or attack verdicts; the original event schema and alert policy remain
 unchanged.
+
+## Threat intelligence intake (CE-11)
+
+[Threat intelligence catalog](docs/intelligence-catalog.md) refreshes approved
+public reference sources (CISA KEV, MITRE ATT&CK Enterprise/Mobile and CAPEC),
+stores versioned minimized snapshots and exposes freshness-aware exact lookups.
+Project-authored social-engineering reference cues and synthetic examples remain
+separate from real-world intelligence. Daily GitHub refresh and an operator CLI
+are provided; no user-event lookup calls, model training or automatic mitigation.
