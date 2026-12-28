@@ -1,6 +1,7 @@
 """Protected local PostgreSQL adapter. Runtime DB role is never a client credential."""
 from contextlib import contextmanager
 from uuid import UUID
+from pathlib import Path
 
 from app.core.demo_repository import DemoRepository
 
@@ -9,9 +10,10 @@ TABLES = ("events", "network_observations", "indicators", "demo_workspaces",
 
 
 class PostgresRepository(DemoRepository):
-    def __init__(self, dsn: str, owner_id: UUID):
+    def __init__(self, dsn: str, owner_id: UUID, intelligence_path: Path | None = None):
         self.dsn = dsn
         self.owner_id = owner_id
+        self.intelligence_path = intelligence_path
 
     @staticmethod
     def check(dsn):

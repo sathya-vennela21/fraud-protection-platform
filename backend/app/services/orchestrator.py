@@ -5,13 +5,14 @@ from uuid import uuid4
 from app.models.event import EventRecord
 from app.models.workspace import Incident, Workspace
 from app.services.investigation import assess
+from app.intelligence.runtime import RuntimeCatalog
 
 
-def append_event(workspace: Workspace, event: EventRecord) -> Workspace:
+def append_event(workspace: Workspace, event: EventRecord, intelligence: RuntimeCatalog | None = None) -> Workspace:
     if len(workspace.events) >= 50:
         raise ValueError("Workspace limit reached")
     records = [*workspace.events, event]
-    result = assess(records)
+    result = assess(records, intelligence)
     by_id = {e.event_id: e for e in records}
     # Each connected component is a candidate grouping of direct edges only.
     neighbors = {}

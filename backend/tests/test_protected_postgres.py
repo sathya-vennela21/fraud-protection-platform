@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import secrets
+import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,6 +14,7 @@ from fastapi.testclient import TestClient
 from app.core.access import AccessConfig
 from app.core.postgres_repository import PostgresRepository
 from app.main import create_app
+from app.intelligence.catalog import Catalog
 
 ROOT=Path(__file__).resolve().parents[2]
 BASE="/api/v1/demo/workspaces"
@@ -26,7 +28,12 @@ class ProtectedPostgresTests(unittest.TestCase):
         tokens=[secrets.token_urlsafe(32),secrets.token_urlsafe(32)]
         self.config=AccessConfig("protected",DSN,tuple((hashlib.sha256(t.encode()).hexdigest(),o) for t,o in zip(tokens,self.owners)))
         self.headers=[{"Authorization":"Bearer "+t} for t in tokens]
-        self.client=TestClient(create_app(access=self.config))
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.catalog_path = Path(self.temp.name) / "intelligence.sqlite3"
+        with Catalog(self.catalog_path) as catalog:
+            self.assertTrue(catalog.refresh("social_engineering"))
+        self.client=TestClient(create_app(access=self.config, intelligence_path=self.catalog_path))
         self.client.__enter__()
         self.addCleanup(self.client.__exit__,None,None,None)
         self.prefix=BASE+"/"+self.client.post(BASE,headers=self.headers[0]).json()["workspace_id"]
@@ -50,6 +57,12 @@ class ProtectedPostgresTests(unittest.TestCase):
         detections = {d["event_id"]: d for d in state["assessment"]["detection_results"]}
         self.assertEqual(set(detections), {e["event_id"] for e in state["events"]})
         self.assertEqual(len(detections), 6)
+        intelligence = state["assessment"]["intelligence_enrichment"]
+        self.assertEqual(intelligence["catalog_state"], "partial")
+        self.assertEqual(len(intelligence["events"]), 6)
+        call_refs = next(e["references"] for e in intelligence["events"] if e["channel"] == "call")
+        self.assertEqual(next(r for r in call_refs if r["reference_id"] == "SE-03")["status"], "reference_found")
+        self.assertEqual(next(r for r in call_refs if r["reference_id"] == "T1566")["status"], "source_unavailable")
         self.assertEqual(self.client.get(self.prefix, headers=self.headers[0]).json(), state)
 
         with self.repo.transaction() as conn:

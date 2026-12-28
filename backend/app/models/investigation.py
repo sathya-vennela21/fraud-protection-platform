@@ -6,6 +6,7 @@ from pydantic import Field, field_validator
 
 from app.models.event import Channel, Indicator, StrictModel
 from app.models.detection import EventDetection
+from app.models.enrichment import IntelligenceEnrichment
 
 Priority = Literal["insufficient_evidence", "review", "verify_first", "protect_now"]
 MatchKind = Literal["url_origin", "phone", "email"]
@@ -61,6 +62,8 @@ class InvestigationAssessment(StrictModel):
     unlinked_event_ids: list[UUID]
     # Legacy stored snapshots lack this field; an empty list means not yet evaluated.
     detection_results: list[EventDetection] = Field(default_factory=list)
+    # Older persisted snapshots and offline replay have no catalog view.
+    intelligence_enrichment: IntelligenceEnrichment | None = None
     signals: list[AssessmentSignal]
     actions: list[ProtectiveAction]
     limitations: list[str]

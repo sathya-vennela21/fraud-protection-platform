@@ -357,6 +357,7 @@
         ]
       }
     ],
+    "intelligence_enrichment": null,
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -411,6 +412,7 @@
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
       "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "Intelligence enrichment supplies reference context only; it does not score, link, create incidents or route protective alerts.",
       "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."
     ]
   },
@@ -811,6 +813,7 @@
         ]
       }
     ],
+    "intelligence_enrichment": null,
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -885,6 +888,7 @@
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
       "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "Intelligence enrichment supplies reference context only; it does not score, link, create incidents or route protective alerts.",
       "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."
     ]
   }

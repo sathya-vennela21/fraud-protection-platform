@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ChevronRight, ShieldAlert, Link2, Clock3 } from 'lucide-react'
 import snapshots from './data/investigation.json'
+import IntelligencePanel from './IntelligencePanel.jsx'
 import { CHANNELS, formatTime, humanise } from './eventModel.js'
 
 const PRIORITIES = {
@@ -62,6 +63,7 @@ export default function Investigation({ events, live=false, liveResult=null }) {
             </details>
           </li>)}</ul>}
       </section>
+      <IntelligencePanel enrichment={result.intelligence_enrichment} eventLabel={eventLabel}/>
       <div className="investigation-grid">
         <section className="investigation-subpanel" aria-label="Evidence and candidate links">
           <h3><Link2 size={17}/> Candidate relationships</h3>

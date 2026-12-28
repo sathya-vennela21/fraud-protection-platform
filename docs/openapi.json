@@ -1253,6 +1253,104 @@
         ],
         "title": "CandidateLink"
       },
+      "CatalogSource": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "enum": [
+              "cisa_kev",
+              "attack_enterprise",
+              "attack_mobile",
+              "capec",
+              "social_engineering",
+              "demo_indicators",
+              "demo_incidents"
+            ],
+            "title": "Source Id"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "official_reference",
+              "curated_reference",
+              "synthetic"
+            ],
+            "title": "Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "current",
+              "reviewed_local",
+              "missing",
+              "stale",
+              "refresh_failed",
+              "invalid_snapshot",
+              "catalog_unavailable"
+            ],
+            "title": "Status"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "terms_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Url"
+          },
+          "last_attempted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempted At"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "publisher",
+          "mode",
+          "status",
+          "source_url",
+          "terms_url"
+        ],
+        "title": "CatalogSource"
+      },
       "Context": {
         "properties": {
           "claimed_organisation": {
@@ -1532,6 +1630,117 @@
         ],
         "title": "EmailSource"
       },
+      "EnrichedReference": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "enum": [
+              "cisa_kev",
+              "attack_enterprise",
+              "attack_mobile",
+              "capec",
+              "social_engineering",
+              "demo_indicators",
+              "demo_incidents"
+            ],
+            "title": "Source Id"
+          },
+          "reference_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Reference Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "social_engineering_cue",
+              "contextual_technique_reference",
+              "contextual_attack_pattern_reference",
+              "synthetic_indicator"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reference_found",
+              "reference_not_found",
+              "source_unavailable"
+            ],
+            "title": "Status"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "finding_codes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "sensitive_request",
+                "reported_disclosure",
+                "mail_auth_anomaly",
+                "cleartext_url",
+                "literal_ip_url",
+                "idn_encoded_url",
+                "nondefault_url_port",
+                "reply_domain_mismatch",
+                "reported_link",
+                "reported_payment_request",
+                "reported_install_request",
+                "reported_transaction_status"
+              ]
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Finding Codes"
+          },
+          "evidence_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Evidence Fields"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "reported_cue",
+              "contextual_reference",
+              "exact_synthetic_domain"
+            ],
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "reference_id",
+          "kind",
+          "status",
+          "finding_codes",
+          "evidence_fields",
+          "rationale",
+          "basis"
+        ],
+        "title": "EnrichedReference"
+      },
       "EventDetection": {
         "properties": {
           "event_id": {
@@ -1604,6 +1813,65 @@
           "not_assessed"
         ],
         "title": "EventDetection"
+      },
+      "EventIntelligence": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "sms",
+              "call",
+              "email",
+              "transaction",
+              "notification"
+            ],
+            "title": "Channel"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/EnrichedReference"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "indicator_check": {
+            "type": "string",
+            "enum": [
+              "not_applicable",
+              "source_unavailable",
+              "no_exact_match",
+              "synthetic_match"
+            ],
+            "title": "Indicator Check"
+          },
+          "cve_assessment": {
+            "type": "string",
+            "const": "not_assessed_no_applicability_evidence",
+            "title": "Cve Assessment",
+            "default": "not_assessed_no_applicability_evidence"
+          },
+          "verdict": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verdict",
+            "default": "unverified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "channel",
+          "references",
+          "indicator_check"
+        ],
+        "title": "EventIntelligence"
       },
       "EventRecord": {
         "properties": {
@@ -2226,6 +2494,75 @@
         ],
         "title": "Indicator"
       },
+      "IntelligenceEnrichment": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Version",
+            "default": "1.0"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic_demo",
+            "title": "Mode",
+            "default": "synthetic_demo"
+          },
+          "catalog_state": {
+            "type": "string",
+            "enum": [
+              "not_provisioned",
+              "unavailable",
+              "partial",
+              "ready"
+            ],
+            "title": "Catalog State"
+          },
+          "assessed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventIntelligence"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "catalog_state",
+          "assessed_at",
+          "sources",
+          "events",
+          "limitations"
+        ],
+        "title": "IntelligenceEnrichment"
+      },
       "InvestigationAssessment": {
         "properties": {
           "rules_version": {
@@ -2291,6 +2628,16 @@
             },
             "type": "array",
             "title": "Detection Results"
+          },
+          "intelligence_enrichment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntelligenceEnrichment"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "signals": {
             "items": {
@@ -2805,6 +3152,59 @@
           "change"
         ],
         "title": "RecoveryUpdate"
+      },
+      "ReferenceSnapshot": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$",
+            "title": "Version"
+          },
+          "upstream_released_at": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Upstream Released At"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "payload_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Payload Sha256"
+          },
+          "projection_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Projection Sha256"
+          },
+          "record_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Record Count"
+          },
+          "license": {
+            "type": "string",
+            "maxLength": 32000,
+            "minLength": 1,
+            "title": "License"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "upstream_released_at",
+          "checked_at",
+          "payload_sha256",
+          "projection_sha256",
+          "record_count",
+          "license"
+        ],
+        "title": "ReferenceSnapshot"
       },
       "SMSSource": {
         "properties": {

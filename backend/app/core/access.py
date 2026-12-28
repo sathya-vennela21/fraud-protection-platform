@@ -82,7 +82,7 @@ def repository(request: Request, credential: Annotated[HTTPAuthorizationCredenti
     owner = config.authenticate(credential.credentials)
     if owner is None:
         raise deny()
-    return PostgresRepository(config.dsn, owner)
+    return PostgresRepository(config.dsn, owner, request.app.state.intelligence_path)
 
 
 ScopedRepository = Annotated[DemoRepository, Depends(repository)]

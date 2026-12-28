@@ -109,3 +109,12 @@ stores versioned minimized snapshots and exposes freshness-aware exact lookups.
 Project-authored social-engineering reference cues and synthetic examples remain
 separate from real-world intelligence. Daily GitHub refresh and an operator CLI
 are provided; no user-event lookup calls, model training or automatic mitigation.
+
+## Event intelligence enrichment (CE-12)
+
+[Event intelligence enrichment](docs/intelligence-enrichment.md) joins
+report-level detection findings to usable CE-11 reference snapshots.
+Provision the catalog with `python -m app.intelligence refresh` (curated only)
+or `refresh --live` from backend/. The integrated dashboard exposes reference
+evidence, publisher versions and freshness; missing sources degrade without
+changing protective guidance. References are not attack verdicts.

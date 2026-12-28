@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from app.models.investigation import InvestigationAssessment, InvestigationRequest
 from app.services.investigation import assess
+from app.intelligence.runtime import read_catalog
 
 router = APIRouter(prefix="/api/v1/investigations", tags=["investigations"])
 
@@ -17,4 +18,4 @@ def assess_selection(body: InvestigationRequest, request: Request):
         if event is None or event.collection_method != "synthetic_fixture":
             raise HTTPException(status_code=404, detail="Synthetic event selection not found")
         events.append(event)
-    return assess(events)
+    return assess(events, read_catalog(request.app.state.intelligence_path))

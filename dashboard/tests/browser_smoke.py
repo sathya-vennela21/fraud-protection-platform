@@ -19,6 +19,8 @@ with sync_playwright() as p:
     investigation = page.get_by_role("region", name="Fraud investigation demo")
     assert investigation.get_by_text("Verify before sharing", exact=True).is_visible()
     assert investigation.locator(".link-list > li").count() == 7
+    intelligence = investigation.get_by_role("region", name="Event intelligence enrichment")
+    assert intelligence.get_by_text("No intelligence catalog was used in this saved assessment or offline replay.", exact=True).is_visible()
     detection = investigation.get_by_role("region", name="Event detection findings")
     assert detection.locator(".detection-list > li").count() == 5
     call = detection.locator(".detection-list > li").filter(has_text="Call ·")

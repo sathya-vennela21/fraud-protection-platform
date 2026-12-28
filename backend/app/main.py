@@ -12,13 +12,17 @@ from app.core.demo_repository import DemoRepository
 from app.api.demo import router as demo_router, config_router
 from app.core.access import AccessConfig
 from app.core.postgres_repository import PostgresRepository
+from app.intelligence.catalog import DEFAULT_DB
 
 
-def create_app(db_path: Path | None = None, access: AccessConfig | None = None) -> FastAPI:
+def create_app(db_path: Path | None = None, access: AccessConfig | None = None,
+               intelligence_path: Path | None = None) -> FastAPI:
     configuration = access if access is not None else AccessConfig.from_env()
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.access = configuration
+        app.state.intelligence_path = (intelligence_path if intelligence_path is not None
+                                       else Path(os.getenv("FRAUD_INTELLIGENCE_DB", str(DEFAULT_DB))))
         if configuration.mode == "protected":
             if not configuration.dsn or not configuration.credentials:
                 raise RuntimeError("Protected mode requires a database and configured credentials")
@@ -29,7 +33,7 @@ def create_app(db_path: Path | None = None, access: AccessConfig | None = None) 
         elif configuration.mode == "local":
             app.state.repository = EventRepository(db_path or Path(os.getenv("EVENT_DB", "data/events.sqlite3")))
             app.state.repository.initialise()
-            app.state.demo_repository = DemoRepository(app.state.repository.path)
+            app.state.demo_repository = DemoRepository(app.state.repository.path, app.state.intelligence_path)
             app.state.demo_repository.initialise()
         else:
             raise RuntimeError("Unsupported access mode")

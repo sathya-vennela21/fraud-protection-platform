@@ -263,3 +263,12 @@ h1 { font-size: clamp(25px,3vw,33px); line-height: 1.14; letter-spacing: -1.2px;
 .detection-list > li > details > summary > span:first-of-type { flex: 1; }
 .detection-list > li > details > p { margin-top: 8px; }
 .detection-panel small, .detection-panel p { overflow-wrap: anywhere; }
+
+/* Catalog context is distinct from detector and incident verdicts. */
+.intelligence-state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 0; }
+.intelligence-state small { color: var(--subtle); }
+.intelligence-sources, .intelligence-source-meta { margin: 10px 0; font-size: 13px; }
+.intelligence-sources summary, .intelligence-source-meta summary { cursor: pointer; font-weight: 600; }
+.intelligence-panel p, .intelligence-panel small, .intelligence-panel code, .intelligence-panel pre { overflow-wrap: anywhere; }
+.intelligence-panel pre { white-space: pre-wrap; font-size: 11px; max-height: 180px; overflow-y: auto; }
+.intelligence-panel .signal-list small { display: block; }
