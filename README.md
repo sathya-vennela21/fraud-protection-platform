@@ -91,3 +91,12 @@ available. Both modes are synthetic only; no production deployment is implied.
 alerts, persistent acknowledgements, dashboard alert review and opt-in Android
 debug foreground notifications. Apply PostgreSQL migration 003 before protected
 mode. No background interception, push or automatic external mitigation.
+
+## Conventional event detection (CE-10)
+
+[Detection Engine](docs/detection-engine.md) analyzes the normalized six-channel
+synthetic reports before correlation, persists versioned evidence-linked
+findings in the existing workspace assessment and exposes them in the dashboard.
+It remains offline and deterministic. No AI, real-data monitoring, reputation
+lookups or attack verdicts; the original event schema and alert policy remain
+unchanged.

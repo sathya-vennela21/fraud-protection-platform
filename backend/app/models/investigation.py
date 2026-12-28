@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import Field, field_validator
 
 from app.models.event import Channel, Indicator, StrictModel
+from app.models.detection import EventDetection
 
 Priority = Literal["insufficient_evidence", "review", "verify_first", "protect_now"]
 MatchKind = Literal["url_origin", "phone", "email"]
@@ -58,6 +59,8 @@ class InvestigationAssessment(StrictModel):
     event_ids: list[UUID]
     candidate_links: list[CandidateLink]
     unlinked_event_ids: list[UUID]
+    # Legacy stored snapshots lack this field; an empty list means not yet evaluated.
+    detection_results: list[EventDetection] = Field(default_factory=list)
     signals: list[AssessmentSignal]
     actions: list[ProtectiveAction]
     limitations: list[str]

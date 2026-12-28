@@ -19,9 +19,17 @@ with sync_playwright() as p:
     investigation = page.get_by_role("region", name="Fraud investigation demo")
     assert investigation.get_by_text("Verify before sharing", exact=True).is_visible()
     assert investigation.locator(".link-list > li").count() == 7
+    detection = investigation.get_by_role("region", name="Event detection findings")
+    assert detection.locator(".detection-list > li").count() == 5
+    call = detection.locator(".detection-list > li").filter(has_text="Call ·")
+    call.locator("summary").first.click()
+    assert call.get_by_text("Reported request to share otp; legitimacy not verified.", exact=True).is_visible()
+    assert call.get_by_text("Evidence: context.requested_action", exact=True).is_visible()
+
     investigation.get_by_role("button", name="After reported disclosure").click()
     assert investigation.get_by_text("Protect the affected account now", exact=True).is_visible()
     assert investigation.get_by_text("Separate observations", exact=True).is_visible()
+    assert detection.locator(".detection-list > li").count() == 6
     assert investigation.locator(".unlinked-notice").get_by_text("Transaction · 10:12 IST — no direct matching evidence.", exact=True).count() == 1
     investigation.get_by_role("button", name="Before disclosure").click()
     assert investigation.get_by_text("Verify before sharing", exact=True).is_visible()

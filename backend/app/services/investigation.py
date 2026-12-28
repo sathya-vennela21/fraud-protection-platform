@@ -8,11 +8,11 @@ from app.models.investigation import (
     ProtectiveAction,
 )
 
+from app.services.detection import detect, PROTECTIVE_SIGNAL_CODES
+
 WINDOW = timedelta(minutes=30)
 MAX_EVENTS = 50
 LINK_KINDS = {"url_origin", "phone", "email"}
-SECRET_REQUESTS = {"share_otp", "share_credentials"}
-SHARED_TYPES = {"otp", "credentials", "card_details"}
 
 
 def _usable_indicators(event: EventRecord) -> dict[tuple[str, str], Indicator]:
@@ -36,6 +36,8 @@ def assess(events: list[EventRecord]) -> InvestigationAssessment:
 
     # Reported occurrence time, not ingestion order. Only supplied records are evaluated.
     ordered = sorted(events, key=lambda e: (e.occurred_at, str(e.event_id)))
+    # Detect each observation first. Candidate links still require exact evidence.
+    detection_results = [detect(event) for event in ordered]
     indexes = {e.event_id: _usable_indicators(e) for e in ordered}
     links = []
     linked = set()
@@ -57,28 +59,15 @@ def assess(events: list[EventRecord]) -> InvestigationAssessment:
         linked.update((left.event_id, right.event_id))
 
     signals = []
-    requested, disclosed, mail = [], [], []
-    for e in ordered:
-        if e.context.requested_action in SECRET_REQUESTS:
-            requested.append(e.event_id)
-            signals.append(AssessmentSignal(
-                code="sensitive_request", event_id=e.event_id, channel=e.event_type,
-                observation=f"Reported request to {e.context.requested_action.replace('_', ' ')}; legitimacy not verified.",
-            ))
-        if e.context.sensitive_info_shared in SHARED_TYPES:
-            disclosed.append(e.event_id)
-            signals.append(AssessmentSignal(
-                code="reported_disclosure", event_id=e.event_id, channel=e.event_type,
-                observation=f"Reported disclosure of {e.context.sensitive_info_shared.replace('_', ' ')} (type only).",
-            ))
-        if e.event_type == "email" and any(
-            result in {"fail", "softfail"} for result in (e.source.spf, e.source.dkim, e.source.dmarc)
-        ):
-            mail.append(e.event_id)
-            signals.append(AssessmentSignal(
-                code="mail_auth_anomaly", event_id=e.event_id, channel=e.event_type,
-                observation="Reported mail authentication failure; forwarding or configuration can also cause it.",
-            ))
+    routed = {"sensitive_request": [], "reported_disclosure": [], "mail_auth_anomaly": []}
+    for result in detection_results:
+        for finding in result.findings:
+            if finding.code in PROTECTIVE_SIGNAL_CODES:
+                routed[finding.code].append(result.event_id)
+                signals.append(AssessmentSignal(code=finding.code, event_id=result.event_id,
+                                                channel=result.channel, observation=finding.observation))
+    requested, disclosed, mail = (routed[code] for code in
+                                   ("sensitive_request", "reported_disclosure", "mail_auth_anomaly"))
 
     actions = []
     if disclosed:
@@ -128,12 +117,13 @@ def assess(events: list[EventRecord]) -> InvestigationAssessment:
         priority=priority, event_ids=[e.event_id for e in ordered],
         candidate_links=links,
         unlinked_event_ids=[e.event_id for e in ordered if e.event_id not in linked],
-        signals=signals, actions=actions,
+        detection_results=detection_results, signals=signals, actions=actions,
         limitations=[
             "Synthetic demo only; no account, website, phone or payment verification is performed.",
             "A direct match is a candidate relationship, not fraud, attacker attribution or a confirmed incident. No transitive links are inferred.",
             "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
             "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
             "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+            "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts.",
         ],
     )

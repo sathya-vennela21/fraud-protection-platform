@@ -1330,6 +1330,69 @@
         ],
         "title": "DemoSubmission"
       },
+      "DetectionFinding": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "sensitive_request",
+              "reported_disclosure",
+              "mail_auth_anomaly",
+              "cleartext_url",
+              "literal_ip_url",
+              "idn_encoded_url",
+              "nondefault_url_port",
+              "reply_domain_mismatch",
+              "reported_link",
+              "reported_payment_request",
+              "reported_install_request",
+              "reported_transaction_status"
+            ],
+            "title": "Code"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "context",
+              "review",
+              "verify_first",
+              "protect_now"
+            ],
+            "title": "Level"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "derived_from_report"
+            ],
+            "title": "Basis"
+          },
+          "evidence_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Evidence Fields"
+          },
+          "observation": {
+            "type": "string",
+            "title": "Observation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "level",
+          "basis",
+          "evidence_fields",
+          "observation"
+        ],
+        "title": "DetectionFinding"
+      },
       "EmailSource": {
         "properties": {
           "application": {
@@ -1468,6 +1531,79 @@
           "channel"
         ],
         "title": "EmailSource"
+      },
+      "EventDetection": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "sms",
+              "call",
+              "email",
+              "transaction",
+              "notification"
+            ],
+            "title": "Channel"
+          },
+          "detector_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Detector Version",
+            "default": "1.0"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic_demo",
+            "title": "Mode",
+            "default": "synthetic_demo"
+          },
+          "verdict": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verdict",
+            "default": "unverified"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "insufficient_evidence",
+              "review",
+              "verify_first",
+              "protect_now"
+            ],
+            "title": "Priority"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/DetectionFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "not_assessed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Assessed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "channel",
+          "priority",
+          "findings",
+          "not_assessed"
+        ],
+        "title": "EventDetection"
       },
       "EventRecord": {
         "properties": {
@@ -2148,6 +2284,13 @@
             },
             "type": "array",
             "title": "Unlinked Event Ids"
+          },
+          "detection_results": {
+            "items": {
+              "$ref": "#/components/schemas/EventDetection"
+            },
+            "type": "array",
+            "title": "Detection Results"
           },
           "signals": {
             "items": {
