@@ -118,3 +118,11 @@ Provision the catalog with `python -m app.intelligence refresh` (curated only)
 or `refresh --live` from backend/. The integrated dashboard exposes reference
 evidence, publisher versions and freshness; missing sources degrade without
 changing protective guidance. References are not attack verdicts.
+
+## AttackSense (CE-13)
+
+[AttackSense review hypotheses](docs/attack-sense.md) uses report-level
+evidence, CE-12 reference context and existing direct candidate links to
+surface suspected social-engineering patterns and separate exposure concerns.
+It provides alternative explanations and a CVE applicability gate; no
+attribution, new graph edges, probability, alert changes or AI.

@@ -272,3 +272,11 @@ h1 { font-size: clamp(25px,3vw,33px); line-height: 1.14; letter-spacing: -1.2px;
 .intelligence-panel p, .intelligence-panel small, .intelligence-panel code, .intelligence-panel pre { overflow-wrap: anywhere; }
 .intelligence-panel pre { white-space: pre-wrap; font-size: 11px; max-height: 180px; overflow-y: auto; }
 .intelligence-panel .signal-list small { display: block; }
+
+/* AttackSense review hypotheses: no severity/probability colour scale. */
+.attack-sense-panel p, .attack-sense-panel small { overflow-wrap: anywhere; }
+.attack-sense-panel .signal-list small { display: block; }
+.attack-sense-panel h4 { margin: 12px 0 6px; font-size: 13px; }
+.cve-applicability { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.cve-applicability p { font-size: 13px; line-height: 1.55; margin-bottom: 6px; }
+.cve-applicability small { color: var(--subtle); }

@@ -11,6 +11,7 @@ from app.models.investigation import (
 from app.services.detection import detect, PROTECTIVE_SIGNAL_CODES
 from app.intelligence.runtime import RuntimeCatalog
 from app.services.enrichment import enrich
+from app.services.attack_sense import assess_attack_sense
 
 WINDOW = timedelta(minutes=30)
 MAX_EVENTS = 50
@@ -60,6 +61,8 @@ def assess(events: list[EventRecord], intelligence: RuntimeCatalog | None = None
                                    right=r_idx[(kind, value)]) for kind, value in shared],
         ))
         linked.update((left.event_id, right.event_id))
+
+    attack_sense = assess_attack_sense(ordered, detection_results, links, enrichment)
 
     signals = []
     routed = {"sensitive_request": [], "reported_disclosure": [], "mail_auth_anomaly": []}
@@ -120,13 +123,15 @@ def assess(events: list[EventRecord], intelligence: RuntimeCatalog | None = None
         priority=priority, event_ids=[e.event_id for e in ordered],
         candidate_links=links,
         unlinked_event_ids=[e.event_id for e in ordered if e.event_id not in linked],
-        detection_results=detection_results, intelligence_enrichment=enrichment, signals=signals, actions=actions,
+        detection_results=detection_results, intelligence_enrichment=enrichment, attack_sense=attack_sense,
+        signals=signals, actions=actions,
         limitations=[
             "Synthetic demo only; no account, website, phone or payment verification is performed.",
             "A direct match is a candidate relationship, not fraud, attacker attribution or a confirmed incident. No transitive links are inferred.",
             "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
             "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
             "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+            "AttackSense offers unverified hypotheses and a CVE applicability gate; it cannot change priorities, links, incidents or alerts.",
             "Intelligence enrichment supplies reference context only; it does not score, link, create incidents or route protective alerts.",
             "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts.",
         ],

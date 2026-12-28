@@ -63,6 +63,13 @@ class ProtectedPostgresTests(unittest.TestCase):
         call_refs = next(e["references"] for e in intelligence["events"] if e["channel"] == "call")
         self.assertEqual(next(r for r in call_refs if r["reference_id"] == "SE-03")["status"], "reference_found")
         self.assertEqual(next(r for r in call_refs if r["reference_id"] == "T1566")["status"], "source_unavailable")
+        sense = state["assessment"]["attack_sense"]
+        self.assertEqual(len(sense["hypotheses"]),3)
+        by_channel = {h["anchor"]["channel"]:h for h in sense["hypotheses"]}
+        self.assertEqual(by_channel["call"]["state"],"suspected_unverified")
+        self.assertEqual(by_channel["call"]["direct_support"][0]["evidence"]["channel"],"sms")
+        self.assertEqual(by_channel["transaction"]["direct_support"],[])
+        self.assertEqual(sense["cve_applicability"]["candidate_cves"],[])
         self.assertEqual(self.client.get(self.prefix, headers=self.headers[0]).json(), state)
 
         with self.repo.transaction() as conn:

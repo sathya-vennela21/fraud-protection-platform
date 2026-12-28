@@ -28,10 +28,18 @@ with sync_playwright() as p:
     assert call.get_by_text("Reported request to share otp; legitimacy not verified.", exact=True).is_visible()
     assert call.get_by_text("Evidence: context.requested_action", exact=True).is_visible()
 
+    attacks = investigation.get_by_role("region", name="AttackSense hypotheses")
+    assert attacks.locator(".attack-sense-list > li").count() == 2
+    hypothesis = attacks.locator(".attack-sense-list > li").filter(has=page.locator("summary").filter(has_text="Call ·"))
+    hypothesis.locator("summary").first.click()
+    assert hypothesis.get_by_text("Suspected · unverified", exact=True).is_visible()
+    assert hypothesis.get_by_text("Directly linked report: SMS", exact=False).is_visible()
+    assert attacks.get_by_text("CVE applicability: not assessable", exact=True).is_visible()
     investigation.get_by_role("button", name="After reported disclosure").click()
     assert investigation.get_by_text("Protect the affected account now", exact=True).is_visible()
     assert investigation.get_by_text("Separate observations", exact=True).is_visible()
     assert detection.locator(".detection-list > li").count() == 6
+    assert attacks.locator(".attack-sense-list > li").count() == 3
     assert investigation.locator(".unlinked-notice").get_by_text("Transaction · 10:12 IST — no direct matching evidence.", exact=True).count() == 1
     investigation.get_by_role("button", name="Before disclosure").click()
     assert investigation.get_by_text("Verify before sharing", exact=True).is_visible()

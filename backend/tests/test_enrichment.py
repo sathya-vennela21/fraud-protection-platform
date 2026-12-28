@@ -155,6 +155,8 @@ class EnrichmentTests(unittest.TestCase):
         new = assess(events, self.catalog).model_dump()
         self.assertIsNone(old.pop("intelligence_enrichment"))
         self.assertIsNotNone(new.pop("intelligence_enrichment"))
+        old.pop("attack_sense")
+        new.pop("attack_sense")
         self.assertEqual(old, new)
         self.assertIsNone(InvestigationAssessment.model_validate(old).intelligence_enrichment)
 

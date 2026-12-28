@@ -7,6 +7,7 @@ from pydantic import Field, field_validator
 from app.models.event import Channel, Indicator, StrictModel
 from app.models.detection import EventDetection
 from app.models.enrichment import IntelligenceEnrichment
+from app.models.attack_sense import AttackSenseAssessment
 
 Priority = Literal["insufficient_evidence", "review", "verify_first", "protect_now"]
 MatchKind = Literal["url_origin", "phone", "email"]
@@ -64,6 +65,7 @@ class InvestigationAssessment(StrictModel):
     detection_results: list[EventDetection] = Field(default_factory=list)
     # Older persisted snapshots and offline replay have no catalog view.
     intelligence_enrichment: IntelligenceEnrichment | None = None
+    attack_sense: AttackSenseAssessment | None = None
     signals: list[AssessmentSignal]
     actions: list[ProtectiveAction]
     limitations: list[str]
