@@ -100,7 +100,7 @@ jobs:
           python -m playwright install --with-deps chromium
           # Seed curated/synthetic references only; no external feed requests in browser CI.
           export FRAUD_INTELLIGENCE_DB="$RUNNER_TEMP/intelligence-catalog.sqlite3"
-          (cd ../backend && python -m app.intelligence refresh > "$RUNNER_TEMP/intelligence-status.json")
+          (cd ../backend && python -m app.intelligence --db "$FRAUD_INTELLIGENCE_DB" refresh > "$RUNNER_TEMP/intelligence-status.json")
           npm run preview -- --port 4173 --strictPort > "$RUNNER_TEMP/dashboard-preview.log" 2>&1 &
           server_pid=$!
           (cd ../backend && EVENT_DB="$RUNNER_TEMP/demo-integration.sqlite3" exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > "$RUNNER_TEMP/demo-backend.log" 2>&1 &
