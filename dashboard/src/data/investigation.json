@@ -197,6 +197,166 @@
       }
     ],
     "unlinked_event_ids": [],
+    "detection_results": [
+      {
+        "event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "channel": "web",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "insufficient_evidence",
+        "findings": [
+          {
+            "code": "reported_payment_request",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "observation": "A payment was requested; this does not establish unauthorized payment."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Sensitive information disclosure (unknown)",
+          "URL path, query, redirects, website content and reputation"
+        ]
+      },
+      {
+        "event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "channel": "email",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "review",
+        "findings": [
+          {
+            "code": "mail_auth_anomaly",
+            "level": "review",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.spf"
+            ],
+            "observation": "Reported mail authentication failure; forwarding or configuration can also cause it."
+          },
+          {
+            "code": "reported_link",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.links[0]"
+            ],
+            "observation": "A link was reported; its content and reputation have not been checked."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Requested action (unknown)",
+          "Sensitive information disclosure (unknown)",
+          "URL path, query, redirects, website content and reputation",
+          "Message body and psychological language cues (not collected)",
+          "Unreported mail authentication: DKIM, DMARC"
+        ]
+      },
+      {
+        "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+        "channel": "call",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "verify_first",
+        "findings": [
+          {
+            "code": "sensitive_request",
+            "level": "verify_first",
+            "basis": "reported",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "observation": "Reported request to share otp; legitimacy not verified."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Sensitive information disclosure (unknown)",
+          "Network observations (not supplied)",
+          "Call audio, transcript and caller identity (not verified)"
+        ]
+      },
+      {
+        "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "channel": "sms",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "verify_first",
+        "findings": [
+          {
+            "code": "sensitive_request",
+            "level": "verify_first",
+            "basis": "reported",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "observation": "Reported request to share otp; legitimacy not verified."
+          },
+          {
+            "code": "reported_link",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.links[0]"
+            ],
+            "observation": "A link was reported; its content and reputation have not been checked."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Sensitive information disclosure (unknown)",
+          "Network observations (not supplied)",
+          "URL path, query, redirects, website content and reputation",
+          "Message body and psychological language cues (not collected)"
+        ]
+      },
+      {
+        "event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "channel": "notification",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "insufficient_evidence",
+        "findings": [
+          {
+            "code": "reported_link",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.link"
+            ],
+            "observation": "A link was reported; its content and reputation have not been checked."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Requested action (unknown)",
+          "Sensitive information disclosure (unknown)",
+          "Network observations (not supplied)",
+          "URL path, query, redirects, website content and reputation",
+          "Message body and psychological language cues (not collected)",
+          "Originating app authenticity and notification contents"
+        ]
+      }
+    ],
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -250,7 +410,8 @@
       "A direct match is a candidate relationship, not fraud, attacker attribution or a confirmed incident. No transitive links are inferred.",
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
-      "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict."
+      "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."
     ]
   },
   "full_window": {
@@ -454,6 +615,202 @@
     "unlinked_event_ids": [
       "bee7638d-6171-59f8-bd27-87a16f2258e0"
     ],
+    "detection_results": [
+      {
+        "event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "channel": "web",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "insufficient_evidence",
+        "findings": [
+          {
+            "code": "reported_payment_request",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "observation": "A payment was requested; this does not establish unauthorized payment."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Sensitive information disclosure (unknown)",
+          "URL path, query, redirects, website content and reputation"
+        ]
+      },
+      {
+        "event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "channel": "email",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "review",
+        "findings": [
+          {
+            "code": "mail_auth_anomaly",
+            "level": "review",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.spf"
+            ],
+            "observation": "Reported mail authentication failure; forwarding or configuration can also cause it."
+          },
+          {
+            "code": "reported_link",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.links[0]"
+            ],
+            "observation": "A link was reported; its content and reputation have not been checked."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Requested action (unknown)",
+          "Sensitive information disclosure (unknown)",
+          "URL path, query, redirects, website content and reputation",
+          "Message body and psychological language cues (not collected)",
+          "Unreported mail authentication: DKIM, DMARC"
+        ]
+      },
+      {
+        "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+        "channel": "call",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "verify_first",
+        "findings": [
+          {
+            "code": "sensitive_request",
+            "level": "verify_first",
+            "basis": "reported",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "observation": "Reported request to share otp; legitimacy not verified."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Sensitive information disclosure (unknown)",
+          "Network observations (not supplied)",
+          "Call audio, transcript and caller identity (not verified)"
+        ]
+      },
+      {
+        "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+        "channel": "sms",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "verify_first",
+        "findings": [
+          {
+            "code": "sensitive_request",
+            "level": "verify_first",
+            "basis": "reported",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "observation": "Reported request to share otp; legitimacy not verified."
+          },
+          {
+            "code": "reported_link",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.links[0]"
+            ],
+            "observation": "A link was reported; its content and reputation have not been checked."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Sensitive information disclosure (unknown)",
+          "Network observations (not supplied)",
+          "URL path, query, redirects, website content and reputation",
+          "Message body and psychological language cues (not collected)"
+        ]
+      },
+      {
+        "event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+        "channel": "notification",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "insufficient_evidence",
+        "findings": [
+          {
+            "code": "reported_link",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.link"
+            ],
+            "observation": "A link was reported; its content and reputation have not been checked."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Requested action (unknown)",
+          "Sensitive information disclosure (unknown)",
+          "Network observations (not supplied)",
+          "URL path, query, redirects, website content and reputation",
+          "Message body and psychological language cues (not collected)",
+          "Originating app authenticity and notification contents"
+        ]
+      },
+      {
+        "event_id": "bee7638d-6171-59f8-bd27-87a16f2258e0",
+        "channel": "transaction",
+        "detector_version": "1.0",
+        "mode": "synthetic_demo",
+        "verdict": "unverified",
+        "priority": "protect_now",
+        "findings": [
+          {
+            "code": "reported_disclosure",
+            "level": "protect_now",
+            "basis": "reported",
+            "evidence_fields": [
+              "context.sensitive_info_shared"
+            ],
+            "observation": "Reported disclosure of otp (type only)."
+          },
+          {
+            "code": "reported_transaction_status",
+            "level": "context",
+            "basis": "reported",
+            "evidence_fields": [
+              "source.status"
+            ],
+            "observation": "Transaction status is user-reported, not verified authorization, settlement or loss."
+          }
+        ],
+        "not_assessed": [
+          "External reputation, sender identity and attribution",
+          "Actual payment authorization, loss or recovery",
+          "Attack pattern, CVE and TTP mapping",
+          "Requested action (unknown)",
+          "Network observations (not supplied)",
+          "Bank/provider confirmation"
+        ]
+      }
+    ],
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -527,7 +884,8 @@
       "A direct match is a candidate relationship, not fraud, attacker attribution or a confirmed incident. No transitive links are inferred.",
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
-      "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict."
+      "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."
     ]
   }
 }

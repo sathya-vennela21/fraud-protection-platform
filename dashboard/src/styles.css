@@ -253,3 +253,13 @@ h1 { font-size: clamp(25px,3vw,33px); line-height: 1.14; letter-spacing: -1.2px;
 .threat-alert { min-width:0; }
 .threat-alert p { overflow-wrap:anywhere; }
 @media(max-width:780px) { .threat-alert-list { grid-template-columns:1fr; } }
+
+/* Report-level deterministic detection, separate from candidate correlation. */
+.detection-list { padding: 0; margin: 8px 0 0; list-style: none; }
+.detection-list > li { border-top: 1px solid var(--line); padding: 10px 0; }
+.detection-list > li > details > summary { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 650; font-size: 13px; }
+.detection-list > li > details > summary::before { content: "›"; color: var(--subtle); }
+.detection-list > li > details[open] > summary::before { content: "⌄"; }
+.detection-list > li > details > summary > span:first-of-type { flex: 1; }
+.detection-list > li > details > p { margin-top: 8px; }
+.detection-panel small, .detection-panel p { overflow-wrap: anywhere; }

@@ -47,6 +47,11 @@ class ProtectedPostgresTests(unittest.TestCase):
         self.assertEqual(len(state["incidents"]),1)
         self.assertEqual(len(state["assessment"]["candidate_links"]),7)
         self.assertEqual(state["assessment"]["priority"],"protect_now")
+        detections = {d["event_id"]: d for d in state["assessment"]["detection_results"]}
+        self.assertEqual(set(detections), {e["event_id"] for e in state["events"]})
+        self.assertEqual(len(detections), 6)
+        self.assertEqual(self.client.get(self.prefix, headers=self.headers[0]).json(), state)
+
         with self.repo.transaction() as conn:
             self.assertEqual(conn.execute("SELECT count(*) FROM events").fetchone()[0],6)
             self.assertEqual(conn.execute("SELECT count(*) FROM demo_workspace_events").fetchone()[0],6)

@@ -10,6 +10,13 @@ const PRIORITIES = {
   insufficient_evidence: 'Insufficient evidence',
 }
 
+const DETECTION_PRIORITIES = {
+  insufficient_evidence: 'Insufficient evidence',
+  review: 'Review cues',
+  verify_first: 'Verify request',
+  protect_now: 'Protective attention needed',
+}
+
 export default function Investigation({ events, live=false, liveResult=null }) {
   const [window, setWindow] = useState('before_disclosure')
   const result = live ? liveResult : snapshots[window]
@@ -35,6 +42,26 @@ export default function Investigation({ events, live=false, liveResult=null }) {
         <div><strong>{result.candidate_links.length}</strong><span>Direct candidate links</span></div>
         <div><strong>{result.unlinked_event_ids.length}</strong><span>Unlinked events</span></div>
       </div>
+      <section className="investigation-subpanel detection-panel" aria-label="Event detection findings">
+        <h3><ShieldAlert size={17}/> Event detection findings</h3>
+        <p className="muted small">Offline, evidence-linked report analysis. Review cues alone do not create links, alerts or fraud verdicts.</p>
+        {!result.detection_results?.length ? <p className="muted">This saved assessment has no event detection results yet.</p> :
+          <ul className="detection-list">{result.detection_results.map(detection => <li key={detection.event_id}>
+            <details>
+              <summary><span>{eventLabel(detection.event_id)}</span><span className="pill">{DETECTION_PRIORITIES[detection.priority]}</span></summary>
+              <p className="muted small">Detector v{detection.detector_version} · Unverified</p>
+              {detection.findings.length === 0 ? <p className="muted">No matching rules; this is not a safety verdict.</p> :
+                <ul className="signal-list">{detection.findings.map(finding => <li key={finding.code+':'+finding.evidence_fields.join('|')}>
+                  <small>{humanise(finding.code)} · {humanise(finding.level)} · {humanise(finding.basis)}</small>
+                  <p>{finding.observation}</p>
+                  <small>Evidence: {finding.evidence_fields.join(', ')}</small>
+                </li>)}</ul>}
+              <details className="investigation-limitations"><summary>Not assessed / unknown</summary>
+                <ul>{detection.not_assessed.map(item => <li key={item}>{item}</li>)}</ul>
+              </details>
+            </details>
+          </li>)}</ul>}
+      </section>
       <div className="investigation-grid">
         <section className="investigation-subpanel" aria-label="Evidence and candidate links">
           <h3><Link2 size={17}/> Candidate relationships</h3>
