@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from app.core.privacy import PrivacyStore, ExpiredWorkspace
 from app.models.event import IntakeProvenance
 from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
 from app.models.assistance import AnswerInput, AnswerRecord
@@ -28,7 +29,7 @@ class Conflict(Exception):
     pass
 
 
-class DemoRepository:
+class DemoRepository(PrivacyStore):
     def __init__(self, path: Path, intelligence_path: Path | None = None):
         self.path = path
         self.intelligence_path = intelligence_path
@@ -36,6 +37,7 @@ class DemoRepository:
     def connect(self):
         conn = sqlite3.connect(self.path, timeout=10)
         conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA secure_delete=ON")
         return conn
 
     def initialise(self):
@@ -65,7 +67,29 @@ class DemoRepository:
                     submission_id TEXT NOT NULL, payload_sha256 TEXT NOT NULL,
                     PRIMARY KEY(workspace_id, submission_id)
                 );
+                CREATE TABLE IF NOT EXISTS demo_workspace_privacy (
+                    workspace_id TEXT PRIMARY KEY REFERENCES demo_workspaces(workspace_id),
+                    revision INTEGER NOT NULL CHECK (revision>=0),
+                    policy_started_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    intake_withdrawn_at TEXT
+                );
+                CREATE INDEX IF NOT EXISTS ix_demo_privacy_expiry ON demo_workspace_privacy(expires_at);
+                CREATE TABLE IF NOT EXISTS demo_privacy_audit (
+                    workspace_id TEXT NOT NULL REFERENCES demo_workspaces(workspace_id),
+                    audit_id TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL,
+                    PRIMARY KEY(workspace_id,audit_id)
+                );
+                CREATE INDEX IF NOT EXISTS ix_demo_audit_time ON demo_privacy_audit(workspace_id,recorded_at);
             """)
+            # Establish a policy for old demo workspaces at migration time;
+            # do not invent a historical creation timestamp.
+            conn.execute("BEGIN IMMEDIATE")
+            for row in conn.execute("""SELECT workspace_id FROM demo_workspaces w WHERE NOT EXISTS
+                (SELECT 1 FROM demo_workspace_privacy p WHERE p.workspace_id=w.workspace_id)""").fetchall():
+                self._new_policy(conn,row[0],"workspace_migrated")
 
     @contextmanager
     def transaction(self, write=False):
@@ -89,14 +113,18 @@ class DemoRepository:
         with self.transaction(write=True) as conn:
             self.execute(conn, "INSERT INTO demo_workspaces (workspace_id,snapshot) VALUES (?,?)",
                          (str(workspace.workspace_id), workspace.model_dump_json()))
-        return workspace
+            policy=self._new_policy(conn,workspace.workspace_id)
+        return workspace.model_copy(update={"privacy":policy})
 
-    def _read(self, conn, workspace_id: UUID, lock=False) -> Workspace:
+    def _read(self, conn, workspace_id: UUID, lock=False, allow_expired=False) -> Workspace:
         row = self.execute(conn, "SELECT snapshot FROM demo_workspaces WHERE workspace_id=?" + self.lock_clause(lock),
                            (str(workspace_id),)).fetchone()
         if row is None:
             raise MissingWorkspace()
-        return Workspace.model_validate_json(row[0])
+        policy=self._policy(conn,workspace_id)
+        if policy.expired and not allow_expired:
+            raise ExpiredWorkspace()
+        return Workspace.model_validate_json(row[0]).model_copy(update={"privacy":policy})
 
     def get(self, workspace_id: UUID) -> Workspace:
         with self.transaction() as conn:
@@ -104,7 +132,7 @@ class DemoRepository:
 
     def _save(self, conn, workspace: Workspace):
         self.execute(conn, "UPDATE demo_workspaces SET snapshot=? WHERE workspace_id=?",
-                     (workspace.model_dump_json(), str(workspace.workspace_id)))
+                     (workspace.model_dump_json(exclude={"privacy"}), str(workspace.workspace_id)))
 
     def submit(self, workspace_id: UUID, submission: DemoSubmission, intake: IntakeProvenance | None = None) -> Workspace:
         if submission.event.collection_method != "synthetic_fixture":
@@ -119,6 +147,7 @@ class DemoRepository:
         with self.transaction(write=True) as conn:
             # Lock before reading so retries, records and investigation commit together.
             workspace = self._read(conn, workspace_id, lock=True)
+            self._require_intake(workspace)
             previous = self.execute(conn, "SELECT payload_sha256 FROM demo_submissions WHERE workspace_id=? AND submission_id=?",
                                     (str(workspace_id), str(submission.submission_id))).fetchone()
             if previous:
@@ -135,6 +164,7 @@ class DemoRepository:
             self._save_alert_feed(conn, feed, after_event(feed, updated, event))
             self.execute(conn, "INSERT INTO demo_submissions (workspace_id,submission_id,payload_sha256) VALUES (?,?,?)",
                          (str(workspace_id), str(submission.submission_id), digest))
+            self._audit(conn,workspace_id,"report_accepted")
             return updated
 
     def update_incident(self, workspace_id: UUID, incident_id: UUID, change: IncidentUpdate) -> Workspace:
@@ -153,6 +183,7 @@ class DemoRepository:
                 "incidents": [changed if c.incident_id == incident_id else c for c in workspace.incidents],
             })
             self._save(conn, updated)
+            self._audit(conn,workspace_id,"incident_updated")
             return updated
 
     def _assistance_context(self, conn, workspace_id, event_id, lock=False):
@@ -194,6 +225,7 @@ class DemoRepository:
                 (str(workspace_id),str(event_id),json.dumps([a.model_dump(mode="json") for a in history])))
             feed = self._alert_feed(conn, workspace_id)
             self._save_alert_feed(conn, feed, after_answer(feed, workspace, event, history[-1]))
+            self._audit(conn,workspace_id,"assistance_answered")
             return view(workspace,event,history)
 
     def _recovery_context(self, conn, workspace_id, event_id, lock=False):
@@ -233,6 +265,7 @@ class DemoRepository:
             self.execute(conn, """INSERT INTO demo_recovery (workspace_id,event_id,history) VALUES (?,?,?)
                 ON CONFLICT(workspace_id,event_id) DO UPDATE SET history=excluded.history""",
                 (str(workspace_id), str(event_id), json.dumps([r.model_dump(mode="json") for r in history])))
+            self._audit(conn,workspace_id,"recovery_updated")
             return build_recovery(workspace, event, assistance, history)
 
     def _alert_feed(self, conn, workspace_id):
@@ -269,4 +302,5 @@ class DemoRepository:
                 for a in feed.alerts
             ]})
             self._save_alert_feed(conn, feed, updated)
+            self._audit(conn,workspace_id,"alert_acknowledged")
             return updated

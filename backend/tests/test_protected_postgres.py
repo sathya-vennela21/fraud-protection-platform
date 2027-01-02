@@ -47,6 +47,42 @@ class ProtectedPostgresTests(unittest.TestCase):
         self.assertEqual(response.status_code,expected,response.text)
         return response.json()
 
+    def test_owner_scoped_privacy_and_purge_capability(self):
+        state=self.submit("web")
+        state=self.submit("email")
+        other_prefix=BASE+"/"+self.client.post(BASE,headers=self.headers[1]).json()["workspace_id"]
+        view=self.client.get(self.prefix+"/privacy",headers=self.headers[0]).json()
+        self.assertEqual(view["report_count"],2)
+        self.assertEqual(self.client.get(self.prefix+"/privacy",headers=self.headers[1]).status_code,404)
+        self.assertEqual(self.client.get(self.prefix+"/privacy").status_code,401)
+        self.assertEqual(self.client.post(self.prefix+"/privacy/withdraw",headers=self.headers[1],json={"expected_privacy_revision":0,"confirm_withdraw":True}).status_code,404)
+        withdrawn=self.client.post(self.prefix+"/privacy/withdraw",headers=self.headers[0],json={"expected_privacy_revision":0,"confirm_withdraw":True})
+        self.assertEqual(withdrawn.status_code,200,withdrawn.text)
+        self.submit("call",expected=409)
+        body={"confirm_workspace_id":state["workspace_id"],"expected_workspace_revision":state["revision"],
+              "expected_privacy_revision":1,"confirm_delete":True}
+        self.assertEqual(self.client.post(self.prefix+"/privacy/delete",headers=self.headers[1],json=body).status_code,404)
+        from uuid import UUID
+        with PostgresRepository(DSN,self.owners[1]).transaction(write=True) as conn:
+            self.assertFalse(conn.execute("SELECT fraud.purge_demo_workspace(%s)",(UUID(state["workspace_id"]),)).fetchone()[0])
+        with self.repo.transaction() as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM events").fetchone()[0],2)
+            self.assertFalse(conn.execute("SELECT has_table_privilege(current_user,'fraud.events','DELETE')").fetchone()[0])
+        result=self.client.post(self.prefix+"/privacy/delete",headers=self.headers[0],json=body)
+        self.assertEqual(result.status_code,200,result.text)
+        self.assertEqual(result.json()["report_count"],2)
+        from app.core.postgres_repository import TABLES
+        with self.repo.transaction() as conn:
+            for table in TABLES:
+                self.assertEqual(conn.execute("SELECT count(*) FROM "+table).fetchone()[0],0,table)
+        other=self.client.get(other_prefix,headers=self.headers[1])
+        self.assertEqual(other.status_code,200)
+        from datetime import datetime
+        with patch("app.core.privacy.utcnow",return_value=datetime.fromisoformat(other.json()["privacy"]["expires_at"])):
+            self.assertEqual(self.client.get(other_prefix,headers=self.headers[1]).status_code,410)
+            self.assertEqual(PostgresRepository(DSN,self.owners[1]).purge_expired(),1)
+            self.assertEqual(self.client.get(other_prefix,headers=self.headers[1]).status_code,404)
+
     def test_reviewed_intake_persists_provenance_and_enforces_owner(self):
         from tests.test_intake import draft_for
         draft = draft_for("email", client="structured_api", source_method="selected_metadata_export")

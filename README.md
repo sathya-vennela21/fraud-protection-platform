@@ -49,7 +49,7 @@ The tests are also compatible with pytest if installed.
 
 ## Local development only
 
-Use fictional data only. The default local SQLite API has no authentication; protected PostgreSQL mode adds demo access tokens and owner isolation. Neither mode has production encryption, deletion workflow or malware inspection. Do not bind it to public interfaces. Never submit real OTPs, credentials, full payment-card details, actual sensitive messages or private screenshots. The optional summary is manually sanitised; there is no general-purpose secret scanner yet. URL origins omit paths, query strings and fragments; URLs containing embedded credentials are rejected. Network addresses are supplied observations, not verified attacker attribution.
+Use fictional data only. The default local SQLite API has no authentication; protected PostgreSQL mode adds demo access tokens and owner isolation. Connected workspaces support logical deletion and retention; neither mode has production database encryption or malware inspection. Do not bind it to public interfaces. Never submit real OTPs, credentials, full payment-card details, actual sensitive messages or private screenshots. The optional summary is manually sanitised; there is no general-purpose secret scanner yet. URL origins omit paths, query strings and fragments; URLs containing embedded credentials are rejected. Network addresses are supplied observations, not verified attacker attribution.
 
 The database resides in backend/data/events.sqlite3 when started from backend/ and is excluded from Git. SQLite is a zero-service-cost local adapter, not a replacement for the planned Supabase PostgreSQL migration.
 
@@ -143,3 +143,13 @@ reported source/time/network metadata and intake provenance, and automatically
 runs the existing workspace pipeline only after confirmation. The dashboard
 and Android debug client support review of built-in samples. Real-data
 collection and production consent/access infrastructure remain deferred.
+
+## Workspace privacy and secure data management (CE-16)
+
+[Privacy lifecycle](docs/workspace-privacy.md) adds owner-scoped controls for
+withdrawal of future intake consent, shortening the 30-day rehearsal retention
+deadline, bounded expiry sweeping, logical workspace deletion and a minimized
+lifecycle audit. The dashboard supports passphrase-encrypted recovery exports.
+Apply PostgreSQL migration 004 and its restricted runtime grants before starting
+protected mode. Database encryption at rest and production identity/consent
+infrastructure remain deployment prerequisites; keep all data fictional.

@@ -108,7 +108,7 @@ function PrivacyDialog({ dialogRef }) {
   return <dialog ref={dialogRef} className="privacy-dialog" onClick={e=>{if(e.target===e.currentTarget) dialogRef.current.close()}}>
     <div className="dialog-title"><span className="stat-icon teal"><ShieldCheck size={23}/></span><button className="icon-button" aria-label="Close privacy information" onClick={()=>dialogRef.current.close()}><X size={21}/></button></div>
     <h2>Data &amp; privacy</h2><p>This is a local synthetic demonstration. Offline replay is read-only; a connected demo workspace stores explicitly submitted fictional reports.</p>
-    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> Connected mode uses only the local backend. No external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> Protected mode supports operator-issued access tokens; real-user identity, secure evidence storage and retention enforcement remain pending.</li></ul>
+    <ul className="privacy-list"><li><Check size={17}/> No real OTPs, credentials or account details.</li><li><Check size={17}/> Connected mode uses only the local backend. No external enrichment or analytics.</li><li><Check size={17}/> URL origins and identifiers are displayed as text, not links.</li><li><Info size={17}/> Protected mode supports operator-issued access tokens; connected workspace retention and deletion are local demo controls. Production identity, database encryption and secure evidence storage remain pending.</li></ul>
     <button className="primary-button" onClick={()=>dialogRef.current.close()}>Got it</button>
   </dialog>
 }
@@ -120,7 +120,7 @@ export default function App() {
   const onAssistanceChange = useCallback(()=>setAssistanceRefresh(v=>v+1),[])
   const events = snapshot?.events ?? fixtures
   const connect = useCallback(next => { setSnapshot(next); setChannel('all'); setSearch(''); setOrder('oldest'); setSelectedId(null) },[])
-  const refresh = useCallback(next => setSnapshot(current=>current?.workspace_id===next.workspace_id && next.revision>=current.revision?next:current),[])
+  const refresh = useCallback(next => setSnapshot(current=>current?.workspace_id===next.workspace_id && next.revision>=current.revision&&(next.privacy?.revision??0)>=(current.privacy?.revision??0)?next:current),[])
   const [channel, setChannel] = useState('all')
   const [search, setSearch] = useState('')
   const [order, setOrder] = useState('oldest')

@@ -11,3 +11,6 @@ GRANT UPDATE (snapshot) ON fraud.demo_workspaces TO fraud_runtime_test;
 GRANT UPDATE (history) ON fraud.demo_assistance, fraud.demo_recovery TO fraud_runtime_test;
 GRANT SELECT, INSERT ON fraud.demo_alert_feeds TO fraud_runtime_test;
 GRANT UPDATE (feed) ON fraud.demo_alert_feeds TO fraud_runtime_test;
+GRANT SELECT, INSERT ON fraud.demo_workspace_privacy, fraud.demo_privacy_audit TO fraud_runtime_test;
+GRANT UPDATE (revision,expires_at,intake_withdrawn_at) ON fraud.demo_workspace_privacy TO fraud_runtime_test;
+GRANT EXECUTE ON FUNCTION fraud.purge_demo_workspace(uuid) TO fraud_runtime_test;

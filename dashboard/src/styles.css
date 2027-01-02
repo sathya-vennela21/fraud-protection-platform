@@ -311,3 +311,6 @@ h1 { font-size: clamp(25px,3vw,33px); line-height: 1.14; letter-spacing: -1.2px;
 .graph-separate-item p,.graph-separate-item ul { font-size:12px; margin:6px 0; color:var(--subtle); }
 .intake-review { margin-top: 12px; min-width: 0; }
 .intake-review pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow: auto; padding: 10px; font-size: 12px; background: var(--surface, #f4f7f6); border-radius: 6px; }
+.privacy-controls > summary, .encrypted-recovery > summary { cursor:pointer; }
+.privacy-controls .investigation-subpanel, .encrypted-recovery .workspace-id { margin: 10px 0; }
+.privacy-controls .workspace-id input, .encrypted-recovery .workspace-id input { max-width: 100%; min-width: 0; }

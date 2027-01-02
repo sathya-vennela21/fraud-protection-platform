@@ -35,12 +35,13 @@ RecoveryBridge. No model training, external action, or real device monitoring. [
 
 ## Run a protected demo (local PostgreSQL 16)
 
-Use a **fresh disposable database**. Apply all migrations as a migration owner:
+Use a **fresh disposable database**. Apply migrations as the database administrator (004 backfills existing demo owner scopes):
 
 ```sh
 psql -X -v ON_ERROR_STOP=1 -d fraud_demo -f database/migrations/001_uem_v1.sql
 psql -X -v ON_ERROR_STOP=1 -d fraud_demo -f database/migrations/002_integrated_workspace.sql
 psql -X -v ON_ERROR_STOP=1 -d fraud_demo -f database/migrations/003_threatguard_alerts.sql
+psql -X -v ON_ERROR_STOP=1 -d fraud_demo -f database/migrations/004_workspace_privacy.sql
 ```
 
 As the migration owner / database administrator create a dedicated runtime login
@@ -58,6 +59,9 @@ GRANT SELECT, INSERT ON fraud.events, fraud.network_observations, fraud.indicato
 GRANT UPDATE (snapshot) ON fraud.demo_workspaces TO fraud_runtime;
 GRANT UPDATE (history) ON fraud.demo_assistance, fraud.demo_recovery TO fraud_runtime;
 GRANT UPDATE (feed) ON fraud.demo_alert_feeds TO fraud_runtime;
+GRANT SELECT, INSERT ON fraud.demo_workspace_privacy, fraud.demo_privacy_audit TO fraud_runtime;
+GRANT UPDATE (revision,expires_at,intake_withdrawn_at) ON fraud.demo_workspace_privacy TO fraud_runtime;
+GRANT EXECUTE ON FUNCTION fraud.purge_demo_workspace(uuid) TO fraud_runtime;
 ```
 
 The runtime role must not own migration objects, create objects in the fraud
@@ -118,7 +122,7 @@ demo is still separate.
 ## Not production-ready
 
 No public exposure, real users, OAuth/OIDC, token expiry/automatic rotation,
-MFA, identity recovery, rate limiting, audit/retention policy, secrets
+MFA, identity recovery, rate limiting, production-wide audit/retention policy, secrets
 management service, production TLS/reverse-proxy setup, evidence vault,
 real monitoring, or production database migration/backfill. Operator revokes
 or rotates demo tokens by replacing the digest file securely and restarting the

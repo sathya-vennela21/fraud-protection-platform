@@ -6,7 +6,8 @@ from pathlib import Path
 from app.core.demo_repository import DemoRepository
 
 TABLES = ("events", "network_observations", "indicators", "demo_workspaces",
-          "demo_workspace_events", "demo_submissions", "demo_assistance", "demo_recovery", "demo_alert_feeds")
+          "demo_workspace_events", "demo_submissions", "demo_assistance", "demo_recovery", "demo_alert_feeds",
+          "demo_workspace_privacy", "demo_privacy_audit")
 
 
 class PostgresRepository(DemoRepository):
@@ -49,10 +50,23 @@ class PostgresRepository(DemoRepository):
                 if conn.execute("SELECT has_table_privilege(current_user,%s,'DELETE,TRUNCATE,TRIGGER')",
                                 (qualified,)).fetchone()[0]:
                     raise RuntimeError("Runtime role has unnecessary destructive privileges")
-                if table in ("events", "network_observations", "indicators", "demo_workspace_events", "demo_submissions"):
+                if table in ("events", "network_observations", "indicators", "demo_workspace_events", "demo_submissions", "demo_privacy_audit"):
                     if conn.execute("SELECT has_any_column_privilege(current_user,%s,'UPDATE')",
                                     (qualified,)).fetchone()[0]:
                         raise RuntimeError("Runtime role can rewrite immutable observations or ledger keys")
+            for column in ("owner_id","workspace_id","policy_started_at"):
+                if conn.execute("SELECT has_column_privilege(current_user,'fraud.demo_workspace_privacy',%s,'UPDATE')",
+                                (column,)).fetchone()[0]:
+                    raise RuntimeError("Runtime role can rewrite immutable privacy policy identity")
+            capability=conn.execute("""SELECT p.prosecdef, pg_has_role(p.proowner,'MEMBER'),
+                has_function_privilege(current_user,p.oid,'EXECUTE'),
+                EXISTS(SELECT 1 FROM aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) acl
+                       WHERE acl.grantee=0 AND acl.privilege_type='EXECUTE')
+                FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+                WHERE n.nspname='fraud' AND p.proname='purge_demo_workspace'
+                  AND p.oid=to_regprocedure('fraud.purge_demo_workspace(uuid)')""").fetchone()
+            if capability != (True,False,True,False):
+                raise RuntimeError("Restricted workspace deletion capability missing or misconfigured")
             # No owner context must mean no rows visible, even with a session default.
             conn.execute("SELECT set_config('app.owner_id', '', true)")
             for table in TABLES:  # fixed internal names only
@@ -104,3 +118,9 @@ class PostgresRepository(DemoRepository):
                 (owner,eid,i,indicator.kind,indicator.value,indicator.field_path,indicator.provenance,indicator.role))
         conn.execute("""INSERT INTO fraud.demo_workspace_events (owner_id,workspace_id,event_id)
             VALUES (%s,%s,%s)""", (owner,workspace_id,eid))
+
+    def _purge(self,conn,workspace_id):
+        from app.core.demo_repository import MissingWorkspace
+        removed=conn.execute("SELECT fraud.purge_demo_workspace(%s)",(workspace_id,)).fetchone()[0]
+        if not removed:
+            raise MissingWorkspace()
