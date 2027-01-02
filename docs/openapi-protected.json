@@ -156,6 +156,122 @@
         }
       }
     },
+    "/api/v1/demo/workspaces/{workspace_id}/intake/preview": {
+      "post": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Preview Intake",
+        "operationId": "preview_intake_api_v1_demo_workspaces__workspace_id__intake_preview_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/workspaces/{workspace_id}/intake/confirm": {
+      "post": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Confirm Intake",
+        "operationId": "confirm_intake_api_v1_demo_workspaces__workspace_id__intake_confirm_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demo/workspaces/{workspace_id}/incidents/{incident_id}": {
       "patch": {
         "tags": [
@@ -614,6 +730,52 @@
   },
   "components": {
     "schemas": {
+      "ActionContext": {
+        "properties": {
+          "claimed_organisation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimed Organisation"
+          },
+          "requested_action": {
+            "type": "string",
+            "enum": [
+              "click_link",
+              "share_otp",
+              "share_credentials",
+              "make_payment",
+              "install_app",
+              "none",
+              "unknown"
+            ],
+            "title": "Requested Action",
+            "default": "unknown"
+          },
+          "sensitive_info_shared": {
+            "type": "string",
+            "enum": [
+              "otp",
+              "credentials",
+              "card_details",
+              "none",
+              "unknown"
+            ],
+            "title": "Sensitive Info Shared",
+            "default": "unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ActionContext"
+      },
       "AlertAcknowledgement": {
         "properties": {
           "expected_revision": {
@@ -2116,7 +2278,7 @@
             "title": "Network"
           },
           "context": {
-            "$ref": "#/components/schemas/Context"
+            "$ref": "#/components/schemas/StoredContext"
           },
           "indicators": {
             "items": {
@@ -3105,6 +3267,233 @@
         ],
         "title": "Indicator"
       },
+      "IntakeConfirmation": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/IntakeDraft"
+          },
+          "preview_token": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Preview Token"
+          },
+          "consent_to_store_and_assess": {
+            "type": "boolean",
+            "const": true,
+            "title": "Consent To Store And Assess"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft",
+          "preview_token",
+          "consent_to_store_and_assess"
+        ],
+        "title": "IntakeConfirmation"
+      },
+      "IntakeDraft": {
+        "properties": {
+          "submission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Submission Id"
+          },
+          "fictional_only": {
+            "type": "boolean",
+            "const": true,
+            "title": "Fictional Only"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "structured_api",
+              "android_debug",
+              "dashboard"
+            ],
+            "title": "Client",
+            "default": "structured_api"
+          },
+          "source_method": {
+            "type": "string",
+            "enum": [
+              "manual_metadata",
+              "selected_metadata_export",
+              "built_in_fixture"
+            ],
+            "title": "Source Method"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebSource"
+              },
+              {
+                "$ref": "#/components/schemas/SMSSource"
+              },
+              {
+                "$ref": "#/components/schemas/CallSource"
+              },
+              {
+                "$ref": "#/components/schemas/EmailSource"
+              },
+              {
+                "$ref": "#/components/schemas/TransactionSource"
+              },
+              {
+                "$ref": "#/components/schemas/NotificationSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "channel",
+              "mapping": {
+                "call": "#/components/schemas/CallSource",
+                "email": "#/components/schemas/EmailSource",
+                "notification": "#/components/schemas/NotificationSource",
+                "sms": "#/components/schemas/SMSSource",
+                "transaction": "#/components/schemas/TransactionSource",
+                "web": "#/components/schemas/WebSource"
+              }
+            }
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "network": {
+            "items": {
+              "$ref": "#/components/schemas/NetworkObservation"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Network"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ActionContext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "submission_id",
+          "fictional_only",
+          "source_method",
+          "source",
+          "occurred_at"
+        ],
+        "title": "IntakeDraft"
+      },
+      "IntakePreview": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/IntakeDraft"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/Indicator"
+            },
+            "type": "array",
+            "title": "Indicators"
+          },
+          "occurred_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At Utc"
+          },
+          "occurrence_offset": {
+            "type": "string",
+            "title": "Occurrence Offset"
+          },
+          "verification_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verification Status",
+            "default": "unverified"
+          },
+          "preview_token": {
+            "type": "string",
+            "title": "Preview Token"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft",
+          "indicators",
+          "occurred_at_utc",
+          "occurrence_offset",
+          "preview_token",
+          "expires_at"
+        ],
+        "title": "IntakePreview"
+      },
+      "IntakeProvenance": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Version",
+            "default": "1.0"
+          },
+          "method": {
+            "type": "string",
+            "const": "reviewed_metadata",
+            "title": "Method",
+            "default": "reviewed_metadata"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "structured_api",
+              "android_debug",
+              "dashboard"
+            ],
+            "title": "Client"
+          },
+          "source_method": {
+            "type": "string",
+            "enum": [
+              "manual_metadata",
+              "selected_metadata_export",
+              "built_in_fixture"
+            ],
+            "title": "Source Method"
+          },
+          "consent_scope": {
+            "type": "string",
+            "const": "store_and_assess_synthetic_report",
+            "title": "Consent Scope",
+            "default": "store_and_assess_synthetic_report"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client",
+          "source_method"
+        ],
+        "title": "IntakeProvenance"
+      },
       "IntelligenceEnrichment": {
         "properties": {
           "version": {
@@ -4047,6 +4436,74 @@
           "status"
         ],
         "title": "StepChange"
+      },
+      "StoredContext": {
+        "properties": {
+          "claimed_organisation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimed Organisation"
+          },
+          "requested_action": {
+            "type": "string",
+            "enum": [
+              "click_link",
+              "share_otp",
+              "share_credentials",
+              "make_payment",
+              "install_app",
+              "none",
+              "unknown"
+            ],
+            "title": "Requested Action",
+            "default": "unknown"
+          },
+          "sensitive_info_shared": {
+            "type": "string",
+            "enum": [
+              "otp",
+              "credentials",
+              "card_details",
+              "none",
+              "unknown"
+            ],
+            "title": "Sensitive Info Shared",
+            "default": "unknown"
+          },
+          "sanitised_summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sanitised Summary"
+          },
+          "intake": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntakeProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StoredContext"
       },
       "ThreatAlert": {
         "properties": {

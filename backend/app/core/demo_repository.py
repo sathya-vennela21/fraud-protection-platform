@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from app.models.event import IntakeProvenance
 from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
 from app.models.assistance import AnswerInput, AnswerRecord
 from app.services.assistance import view
@@ -105,10 +106,15 @@ class DemoRepository:
         self.execute(conn, "UPDATE demo_workspaces SET snapshot=? WHERE workspace_id=?",
                      (workspace.model_dump_json(), str(workspace.workspace_id)))
 
-    def submit(self, workspace_id: UUID, submission: DemoSubmission) -> Workspace:
+    def submit(self, workspace_id: UUID, submission: DemoSubmission, intake: IntakeProvenance | None = None) -> Workspace:
         if submission.event.collection_method != "synthetic_fixture":
             raise ValueError("Only synthetic fixtures may be submitted")
-        canonical = json.dumps(submission.event.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+        payload = submission.event.model_dump(mode="json")
+        # Legacy ledger digests remain byte-compatible; reviewed intake is a
+        # distinct provenance-bound submission purpose.
+        if intake is not None:
+            payload = {"event": payload, "intake": intake.model_dump(mode="json")}
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         digest = hashlib.sha256(canonical.encode()).hexdigest()
         with self.transaction(write=True) as conn:
             # Lock before reading so retries, records and investigation commit together.
@@ -121,7 +127,7 @@ class DemoRepository:
                 return workspace
             if len(workspace.events) >= 50:
                 raise Conflict("Workspace is full (50 reports); create a new demo")
-            event = normalise(submission.event)
+            event = normalise(submission.event, intake)
             updated = append_event(workspace, event, read_catalog(self.intelligence_path))
             self.persist_event(conn, workspace_id, event)
             self._save(conn, updated)

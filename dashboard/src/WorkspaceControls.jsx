@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Database, Play, RefreshCw } from 'lucide-react'
 import { CHANNELS, formatTime, humanise } from './eventModel.js'
 import { requestHeaders, validAccessToken } from './access.js'
+import ReviewedIntake from './ReviewedIntake.jsx'
 
 const BASE = '/api/v1/demo/workspaces'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -90,6 +91,7 @@ export default function WorkspaceControls({ snapshot, onConnect, onRefresh, fixt
           })}><Play size={15}/> Replay six synthetic reports</button>
           <button className="text-button" disabled={busy} onClick={()=>run(async()=>onRefresh(await request(token,'/'+workspaceId)))}><RefreshCw size={15}/> Refresh</button>
         </div>
+        <ReviewedIntake key={workspaceId} workspaceId={workspaceId} token={token} fixtures={fixtures} onRefresh={onRefresh} disabled={busy}/>
         <div className="workspace-incidents">
           <h3>Candidate incidents ({snapshot.incidents.length})</h3>
           {snapshot.incidents.length===0 && <p className="muted">A candidate incident appears only when direct cross-channel evidence supports a relationship.</p>}

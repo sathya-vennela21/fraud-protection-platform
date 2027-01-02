@@ -17,6 +17,19 @@ class DemoApiTest {
         }
         assertEquals(6,ids.toSet().size)
     }
+    @Test fun reviewedDraftIsStableAndContainsNoStorageConsent() {
+        val ids = Channel.entries.map { channel ->
+            val draft = DemoApi.intakeDraft(channel)
+            assertEquals(draft, DemoApi.intakeDraft(channel))
+            assertEquals("android_debug", draft.getValue("client").jsonPrimitive.content)
+            assertEquals("built_in_fixture", draft.getValue("source_method").jsonPrimitive.content)
+            assertEquals(channel.wireName, draft.getValue("source").jsonObject.getValue("channel").jsonPrimitive.content)
+            assertFalse(draft.containsKey("consent_to_store"))
+            assertFalse(draft.containsKey("collection_method"))
+            draft.getValue("submission_id").jsonPrimitive.content
+        }
+        assertEquals(6, ids.toSet().size)
+    }
     @Test fun accessTokenHeaderIsOptionalAndStrict() {
         assertNull(DemoApi.accessHeader(""))
         val token = "a".repeat(43)

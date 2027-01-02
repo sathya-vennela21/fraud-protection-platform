@@ -78,6 +78,7 @@ function EventDetail({ event, incident }) {
           <Field label="Entry point">{humanise(s.entry_point)}</Field>
           <Field label="Originating app">{s.application ?? 'Not reported'}</Field>
           <Field label="Collection">{humanise(event.collection_method)}</Field>
+          {event.context.intake && <><Field label="Intake method">{humanise(event.context.intake.method)}</Field><Field label="Reported source method">{humanise(event.context.intake.source_method)}</Field><Field label="Reported client">{humanise(event.context.intake.client)}</Field><Field label="Consent scope">{humanise(event.context.intake.consent_scope)}</Field></>}
           {event.event_type === 'call' && <><Field label="Direction">{humanise(s.direction)}</Field><Field label="Duration">{s.duration_seconds == null ? 'Not reported' : `${s.duration_seconds} sec`}</Field></>}
           {event.event_type === 'email' && <><Field label="Reply-to">{s.reply_to ?? 'Not reported'}</Field><Field label="SPF / DKIM / DMARC">{[s.spf,s.dkim,s.dmarc].map(v=>v ?? 'Not reported').join(' / ')}</Field></>}
           {event.event_type === 'transaction' && <><Field label="Reported amount">{formatAmount(s)}</Field><Field label="Masked reference">{s.masked_reference ?? 'Not reported'}</Field></>}
