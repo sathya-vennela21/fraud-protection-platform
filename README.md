@@ -126,3 +126,11 @@ evidence, CE-12 reference context and existing direct candidate links to
 surface suspected social-engineering patterns and separate exposure concerns.
 It provides alternative explanations and a CVE applicability gate; no
 attribution, new graph edges, probability, alert changes or AI.
+
+## Advanced FraudGraph (CE-14)
+
+[Evidence reconstruction](docs/fraud-graph.md) builds bounded reported-time
+review paths across existing direct candidate relationships, shows observed
+stage cues, bridge reports and separate time-only context in the dashboard,
+and feeds unchanged candidate components into incident reconciliation.
+No inferred edges, confirmed attack chains, risk scoring or AI.

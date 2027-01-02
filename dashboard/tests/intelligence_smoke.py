@@ -48,6 +48,18 @@ with sync_playwright() as p:
     disclosure.locator("summary").first.click()
     expect(disclosure.get_by_text("Single report; no directly linked supporting cue.", exact=True)).to_be_visible()
     expect(attacks.get_by_role("region",name="CVE applicability").get_by_text("No CVE assigned",exact=False)).to_be_visible()
+    graph = page.get_by_role("region",name="FraudGraph correlation")
+    expect(graph.locator(".fraudgraph-component")).to_have_count(1)
+    expect(graph.locator(".graph-path-list > li")).to_have_count(2)
+    expect(graph.get_by_text("Bridge report · review",exact=True)).to_be_visible()
+    branch = graph.locator(".graph-path-list > li").nth(1)
+    expect(branch.get_by_text("Path 2 · 3 reports",exact=True)).to_be_visible()
+    branch.get_by_text("Evidence for each hop",exact=True).click()
+    expect(branch.locator(".graph-hop-list > li")).to_have_count(2)
+    separate = graph.get_by_role("region",name="Outside candidate groups")
+    expect(separate.get_by_text("Transaction · 10:12 IST",exact=True)).to_be_visible()
+    separate.get_by_text("Nearby preceding reports — time context only",exact=True).click()
+    expect(separate.get_by_text("No link, authorization or loss is inferred.",exact=True)).to_be_visible()
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "intelligence mobile overflow"
     assert not outside, outside

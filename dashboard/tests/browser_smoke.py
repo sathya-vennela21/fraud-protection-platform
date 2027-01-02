@@ -35,11 +35,25 @@ with sync_playwright() as p:
     assert hypothesis.get_by_text("Suspected · unverified", exact=True).is_visible()
     assert hypothesis.get_by_text("Directly linked report: SMS", exact=False).is_visible()
     assert attacks.get_by_text("CVE applicability: not assessable", exact=True).is_visible()
+    graph = investigation.get_by_role("region", name="FraudGraph correlation")
+    assert graph.locator(".fraudgraph-component").count() == 1
+    assert graph.locator(".graph-path-list > li").count() == 2
+    assert graph.get_by_text("Bridge report · review",exact=True).is_visible()
+    path = graph.locator(".graph-path-list > li").first
+    assert path.get_by_text("Path 1 · 4 reports",exact=True).is_visible()
+    path.get_by_text("Evidence for each hop",exact=True).click()
+    assert path.locator(".graph-hop-list > li").count() == 3
+    assert graph.get_by_role("region",name="Outside candidate groups").count() == 0
     investigation.get_by_role("button", name="After reported disclosure").click()
     assert investigation.get_by_text("Protect the affected account now", exact=True).is_visible()
     assert investigation.get_by_text("Separate observations", exact=True).is_visible()
     assert detection.locator(".detection-list > li").count() == 6
     assert attacks.locator(".attack-sense-list > li").count() == 3
+    assert graph.locator(".graph-path-list > li").count() == 2
+    separate = graph.get_by_role("region",name="Outside candidate groups")
+    assert separate.get_by_text("Transaction · 10:12 IST",exact=True).is_visible()
+    separate.get_by_text("Nearby preceding reports — time context only",exact=True).click()
+    assert separate.get_by_text("No link, authorization or loss is inferred.",exact=True).is_visible()
     assert investigation.locator(".unlinked-notice").get_by_text("Transaction · 10:12 IST — no direct matching evidence.", exact=True).count() == 1
     investigation.get_by_role("button", name="Before disclosure").click()
     assert investigation.get_by_text("Verify before sharing", exact=True).is_visible()

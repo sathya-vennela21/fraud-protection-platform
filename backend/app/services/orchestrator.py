@@ -14,23 +14,9 @@ def append_event(workspace: Workspace, event: EventRecord, intelligence: Runtime
     records = [*workspace.events, event]
     result = assess(records, intelligence)
     by_id = {e.event_id: e for e in records}
-    # Each connected component is a candidate grouping of direct edges only.
-    neighbors = {}
-    for link in result.candidate_links:
-        neighbors.setdefault(link.left_event_id, set()).add(link.right_event_id)
-        neighbors.setdefault(link.right_event_id, set()).add(link.left_event_id)
-    groups = []
-    remaining = set(neighbors)
-    while remaining:
-        root = min(remaining, key=str)
-        group, frontier = set(), [root]
-        while frontier:
-            node = frontier.pop()
-            if node not in group:
-                group.add(node)
-                frontier.extend(neighbors[node] - group)
-        remaining -= group
-        groups.append([i for i in result.event_ids if i in group])
+    # CE-14 computes the same existing direct-edge components; only these
+    # (not review paths or temporal context) define candidate membership.
+    groups = [component.event_ids for component in result.fraud_graph.components]
 
     now = datetime.now(timezone.utc)
     incidents = []

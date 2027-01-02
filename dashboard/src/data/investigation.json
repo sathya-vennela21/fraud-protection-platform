@@ -492,6 +492,242 @@
         "No CVE applicability, model inference, scoring, incident membership, alert or protective guidance changes are made."
       ]
     },
+    "fraud_graph": {
+      "version": "1.0",
+      "mode": "synthetic_demo",
+      "verdict": "unverified",
+      "path_window_seconds": 3600,
+      "max_path_events": 6,
+      "max_paths_per_component": 8,
+      "nodes": [
+        {
+          "event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+          "channel": "web",
+          "occurred_at": "2026-12-20T04:30:00Z",
+          "stages": [
+            {
+              "code": "website_report",
+              "finding_code": null,
+              "evidence_fields": [
+                "source.url"
+              ]
+            },
+            {
+              "code": "payment_request",
+              "finding_code": "reported_payment_request",
+              "evidence_fields": [
+                "context.requested_action"
+              ]
+            }
+          ],
+          "hypothesis_ids": []
+        },
+        {
+          "event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+          "channel": "email",
+          "occurred_at": "2026-12-20T04:33:00Z",
+          "stages": [
+            {
+              "code": "mail_auth_anomaly",
+              "finding_code": "mail_auth_anomaly",
+              "evidence_fields": [
+                "source.spf"
+              ]
+            },
+            {
+              "code": "link_reported",
+              "finding_code": "reported_link",
+              "evidence_fields": [
+                "source.links[0]"
+              ]
+            }
+          ],
+          "hypothesis_ids": []
+        },
+        {
+          "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "channel": "call",
+          "occurred_at": "2026-12-20T04:35:00Z",
+          "stages": [
+            {
+              "code": "sensitive_request",
+              "finding_code": "sensitive_request",
+              "evidence_fields": [
+                "context.requested_action"
+              ]
+            }
+          ],
+          "hypothesis_ids": [
+            "possible_social_engineering:7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad"
+          ]
+        },
+        {
+          "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+          "channel": "sms",
+          "occurred_at": "2026-12-20T04:38:00Z",
+          "stages": [
+            {
+              "code": "sensitive_request",
+              "finding_code": "sensitive_request",
+              "evidence_fields": [
+                "context.requested_action"
+              ]
+            },
+            {
+              "code": "link_reported",
+              "finding_code": "reported_link",
+              "evidence_fields": [
+                "source.links[0]"
+              ]
+            }
+          ],
+          "hypothesis_ids": [
+            "possible_social_engineering:bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+          ]
+        },
+        {
+          "event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+          "channel": "notification",
+          "occurred_at": "2026-12-20T04:40:00Z",
+          "stages": [
+            {
+              "code": "link_reported",
+              "finding_code": "reported_link",
+              "evidence_fields": [
+                "source.link"
+              ]
+            }
+          ],
+          "hypothesis_ids": []
+        }
+      ],
+      "components": [
+        {
+          "component_key": "3f5ae300c74fc1b3f591",
+          "event_ids": [
+            "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+            "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+            "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+            "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+            "9d714069-75b1-5210-9b5d-830552291bc4"
+          ],
+          "direct_edge_count": 7,
+          "non_direct_pair_count": 3,
+          "equal_time_edge_count": 0,
+          "span_seconds": 600.0,
+          "spans_path_window": false,
+          "bridge_event_ids": [
+            "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+          ],
+          "review_paths": [
+            {
+              "path_id": "c76e8ec5ccdc9a138c74",
+              "ordering": "reported_time_only",
+              "event_ids": [
+                "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+                "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                "9d714069-75b1-5210-9b5d-830552291bc4"
+              ],
+              "hops": [
+                {
+                  "from_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+                  "to_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+                  "gap_seconds": 180.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.url",
+                      "to_field": "source.links[0]"
+                    }
+                  ]
+                },
+                {
+                  "from_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+                  "to_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "gap_seconds": 300.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.links[0]",
+                      "to_field": "source.links[0]"
+                    }
+                  ]
+                },
+                {
+                  "from_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "to_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+                  "gap_seconds": 120.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.links[0]",
+                      "to_field": "source.link"
+                    }
+                  ]
+                }
+              ],
+              "span_seconds": 600.0,
+              "attention_event_ids": [
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+              ],
+              "channel_count": 4
+            },
+            {
+              "path_id": "4af6cb2c9c1913b65b13",
+              "ordering": "reported_time_only",
+              "event_ids": [
+                "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                "9d714069-75b1-5210-9b5d-830552291bc4"
+              ],
+              "hops": [
+                {
+                  "from_event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                  "to_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "gap_seconds": 180.0,
+                  "matches": [
+                    {
+                      "kind": "phone",
+                      "from_field": "source.caller_number",
+                      "to_field": "source.sender_id"
+                    }
+                  ]
+                },
+                {
+                  "from_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "to_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+                  "gap_seconds": 120.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.links[0]",
+                      "to_field": "source.link"
+                    }
+                  ]
+                }
+              ],
+              "span_seconds": 300.0,
+              "attention_event_ids": [
+                "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+              ],
+              "channel_count": 3
+            }
+          ],
+          "omitted_representative_count": 2
+        }
+      ],
+      "separate_observations": [],
+      "limitations": [
+        "Components group existing direct matches only; membership does not establish a common attacker, fraud or confirmed incident.",
+        "Review paths show strictly increasing reported times, at most six reports in sixty minutes, with a direct match at each hop and a reported attention cue. They are representative, not exhaustive, causal or inferred attack stages.",
+        "Equal-time direct matches cannot establish chronological order. Indirect pairs are not new edges.",
+        "Bridge reports and long-span components merit review; shared or spoofed identifiers may be benign or misleading.",
+        "Nearby separate transactions remain disconnected; timing alone does not establish an authorized or unauthorized payment, loss or a link.",
+        "No scoring, protective alert changes, external lookups, new identity attribution or AI model inference."
+      ]
+    },
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -546,6 +782,7 @@
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
       "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "FraudGraph reconstructs representative reported-time paths within existing direct relationships; it does not create inferred edges or attribute separate transactions.",
       "AttackSense offers unverified hypotheses and a CVE applicability gate; it cannot change priorities, links, incidents or alerts.",
       "Intelligence enrichment supplies reference context only; it does not score, link, create incidents or route protective alerts.",
       "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."
@@ -1110,6 +1347,283 @@
         "No CVE applicability, model inference, scoring, incident membership, alert or protective guidance changes are made."
       ]
     },
+    "fraud_graph": {
+      "version": "1.0",
+      "mode": "synthetic_demo",
+      "verdict": "unverified",
+      "path_window_seconds": 3600,
+      "max_path_events": 6,
+      "max_paths_per_component": 8,
+      "nodes": [
+        {
+          "event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+          "channel": "web",
+          "occurred_at": "2026-12-20T04:30:00Z",
+          "stages": [
+            {
+              "code": "website_report",
+              "finding_code": null,
+              "evidence_fields": [
+                "source.url"
+              ]
+            },
+            {
+              "code": "payment_request",
+              "finding_code": "reported_payment_request",
+              "evidence_fields": [
+                "context.requested_action"
+              ]
+            }
+          ],
+          "hypothesis_ids": []
+        },
+        {
+          "event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+          "channel": "email",
+          "occurred_at": "2026-12-20T04:33:00Z",
+          "stages": [
+            {
+              "code": "mail_auth_anomaly",
+              "finding_code": "mail_auth_anomaly",
+              "evidence_fields": [
+                "source.spf"
+              ]
+            },
+            {
+              "code": "link_reported",
+              "finding_code": "reported_link",
+              "evidence_fields": [
+                "source.links[0]"
+              ]
+            }
+          ],
+          "hypothesis_ids": []
+        },
+        {
+          "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "channel": "call",
+          "occurred_at": "2026-12-20T04:35:00Z",
+          "stages": [
+            {
+              "code": "sensitive_request",
+              "finding_code": "sensitive_request",
+              "evidence_fields": [
+                "context.requested_action"
+              ]
+            }
+          ],
+          "hypothesis_ids": [
+            "possible_social_engineering:7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad"
+          ]
+        },
+        {
+          "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+          "channel": "sms",
+          "occurred_at": "2026-12-20T04:38:00Z",
+          "stages": [
+            {
+              "code": "sensitive_request",
+              "finding_code": "sensitive_request",
+              "evidence_fields": [
+                "context.requested_action"
+              ]
+            },
+            {
+              "code": "link_reported",
+              "finding_code": "reported_link",
+              "evidence_fields": [
+                "source.links[0]"
+              ]
+            }
+          ],
+          "hypothesis_ids": [
+            "possible_social_engineering:bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+          ]
+        },
+        {
+          "event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+          "channel": "notification",
+          "occurred_at": "2026-12-20T04:40:00Z",
+          "stages": [
+            {
+              "code": "link_reported",
+              "finding_code": "reported_link",
+              "evidence_fields": [
+                "source.link"
+              ]
+            }
+          ],
+          "hypothesis_ids": []
+        },
+        {
+          "event_id": "bee7638d-6171-59f8-bd27-87a16f2258e0",
+          "channel": "transaction",
+          "occurred_at": "2026-12-20T04:42:00Z",
+          "stages": [
+            {
+              "code": "reported_disclosure",
+              "finding_code": "reported_disclosure",
+              "evidence_fields": [
+                "context.sensitive_info_shared"
+              ]
+            },
+            {
+              "code": "transaction_status",
+              "finding_code": "reported_transaction_status",
+              "evidence_fields": [
+                "source.status"
+              ]
+            }
+          ],
+          "hypothesis_ids": [
+            "reported_sensitive_disclosure:bee7638d-6171-59f8-bd27-87a16f2258e0"
+          ]
+        }
+      ],
+      "components": [
+        {
+          "component_key": "3f5ae300c74fc1b3f591",
+          "event_ids": [
+            "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+            "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+            "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+            "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+            "9d714069-75b1-5210-9b5d-830552291bc4"
+          ],
+          "direct_edge_count": 7,
+          "non_direct_pair_count": 3,
+          "equal_time_edge_count": 0,
+          "span_seconds": 600.0,
+          "spans_path_window": false,
+          "bridge_event_ids": [
+            "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+          ],
+          "review_paths": [
+            {
+              "path_id": "c76e8ec5ccdc9a138c74",
+              "ordering": "reported_time_only",
+              "event_ids": [
+                "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+                "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                "9d714069-75b1-5210-9b5d-830552291bc4"
+              ],
+              "hops": [
+                {
+                  "from_event_id": "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+                  "to_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+                  "gap_seconds": 180.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.url",
+                      "to_field": "source.links[0]"
+                    }
+                  ]
+                },
+                {
+                  "from_event_id": "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+                  "to_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "gap_seconds": 300.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.links[0]",
+                      "to_field": "source.links[0]"
+                    }
+                  ]
+                },
+                {
+                  "from_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "to_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+                  "gap_seconds": 120.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.links[0]",
+                      "to_field": "source.link"
+                    }
+                  ]
+                }
+              ],
+              "span_seconds": 600.0,
+              "attention_event_ids": [
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+              ],
+              "channel_count": 4
+            },
+            {
+              "path_id": "4af6cb2c9c1913b65b13",
+              "ordering": "reported_time_only",
+              "event_ids": [
+                "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                "9d714069-75b1-5210-9b5d-830552291bc4"
+              ],
+              "hops": [
+                {
+                  "from_event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                  "to_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "gap_seconds": 180.0,
+                  "matches": [
+                    {
+                      "kind": "phone",
+                      "from_field": "source.caller_number",
+                      "to_field": "source.sender_id"
+                    }
+                  ]
+                },
+                {
+                  "from_event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                  "to_event_id": "9d714069-75b1-5210-9b5d-830552291bc4",
+                  "gap_seconds": 120.0,
+                  "matches": [
+                    {
+                      "kind": "url_origin",
+                      "from_field": "source.links[0]",
+                      "to_field": "source.link"
+                    }
+                  ]
+                }
+              ],
+              "span_seconds": 300.0,
+              "attention_event_ids": [
+                "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                "bb8bbaff-731b-53e1-924a-b5b060f8a6e1"
+              ],
+              "channel_count": 3
+            }
+          ],
+          "omitted_representative_count": 2
+        }
+      ],
+      "separate_observations": [
+        {
+          "event_id": "bee7638d-6171-59f8-bd27-87a16f2258e0",
+          "status": "no_direct_match",
+          "preceding_attention_reports": [
+            {
+              "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+              "gap_seconds": 240.0
+            },
+            {
+              "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+              "gap_seconds": 420.0
+            }
+          ],
+          "omitted_preceding_count": 0,
+          "timeline_context_only": true
+        }
+      ],
+      "limitations": [
+        "Components group existing direct matches only; membership does not establish a common attacker, fraud or confirmed incident.",
+        "Review paths show strictly increasing reported times, at most six reports in sixty minutes, with a direct match at each hop and a reported attention cue. They are representative, not exhaustive, causal or inferred attack stages.",
+        "Equal-time direct matches cannot establish chronological order. Indirect pairs are not new edges.",
+        "Bridge reports and long-span components merit review; shared or spoofed identifiers may be benign or misleading.",
+        "Nearby separate transactions remain disconnected; timing alone does not establish an authorized or unauthorized payment, loss or a link.",
+        "No scoring, protective alert changes, external lookups, new identity attribution or AI model inference."
+      ]
+    },
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -1184,6 +1698,7 @@
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
       "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "FraudGraph reconstructs representative reported-time paths within existing direct relationships; it does not create inferred edges or attribute separate transactions.",
       "AttackSense offers unverified hypotheses and a CVE applicability gate; it cannot change priorities, links, incidents or alerts.",
       "Intelligence enrichment supplies reference context only; it does not score, link, create incidents or route protective alerts.",
       "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."

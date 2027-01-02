@@ -2480,6 +2480,337 @@
         ],
         "title": "EvidenceEntry"
       },
+      "FraudGraphAssessment": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Version",
+            "default": "1.0"
+          },
+          "mode": {
+            "type": "string",
+            "const": "synthetic_demo",
+            "title": "Mode",
+            "default": "synthetic_demo"
+          },
+          "verdict": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verdict",
+            "default": "unverified"
+          },
+          "path_window_seconds": {
+            "type": "integer",
+            "const": 3600,
+            "title": "Path Window Seconds",
+            "default": 3600
+          },
+          "max_path_events": {
+            "type": "integer",
+            "const": 6,
+            "title": "Max Path Events",
+            "default": 6
+          },
+          "max_paths_per_component": {
+            "type": "integer",
+            "const": 8,
+            "title": "Max Paths Per Component",
+            "default": 8
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/GraphComponent"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "separate_observations": {
+            "items": {
+              "$ref": "#/components/schemas/SeparateObservation"
+            },
+            "type": "array",
+            "title": "Separate Observations"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nodes",
+          "components",
+          "separate_observations",
+          "limitations"
+        ],
+        "title": "FraudGraphAssessment"
+      },
+      "GraphComponent": {
+        "properties": {
+          "component_key": {
+            "type": "string",
+            "title": "Component Key"
+          },
+          "event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Event Ids"
+          },
+          "direct_edge_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Direct Edge Count"
+          },
+          "non_direct_pair_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Non Direct Pair Count"
+          },
+          "equal_time_edge_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Equal Time Edge Count"
+          },
+          "span_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Span Seconds"
+          },
+          "spans_path_window": {
+            "type": "boolean",
+            "title": "Spans Path Window"
+          },
+          "bridge_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Bridge Event Ids"
+          },
+          "review_paths": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPath"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Review Paths"
+          },
+          "omitted_representative_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Omitted Representative Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "component_key",
+          "event_ids",
+          "direct_edge_count",
+          "non_direct_pair_count",
+          "equal_time_edge_count",
+          "span_seconds",
+          "spans_path_window",
+          "bridge_event_ids",
+          "review_paths",
+          "omitted_representative_count"
+        ],
+        "title": "GraphComponent"
+      },
+      "GraphHop": {
+        "properties": {
+          "from_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "From Event Id"
+          },
+          "to_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "To Event Id"
+          },
+          "gap_seconds": {
+            "type": "number",
+            "maximum": 1800.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Gap Seconds"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/GraphMatchPath"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Matches"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from_event_id",
+          "to_event_id",
+          "gap_seconds",
+          "matches"
+        ],
+        "title": "GraphHop"
+      },
+      "GraphMatchPath": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "url_origin",
+              "phone",
+              "email"
+            ],
+            "title": "Kind"
+          },
+          "from_field": {
+            "type": "string",
+            "title": "From Field"
+          },
+          "to_field": {
+            "type": "string",
+            "title": "To Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "from_field",
+          "to_field"
+        ],
+        "title": "GraphMatchPath"
+      },
+      "GraphNode": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "sms",
+              "call",
+              "email",
+              "transaction",
+              "notification"
+            ],
+            "title": "Channel"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/GraphStage"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "hypothesis_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hypothesis Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "channel",
+          "occurred_at",
+          "stages",
+          "hypothesis_ids"
+        ],
+        "title": "GraphNode"
+      },
+      "GraphStage": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "website_report",
+              "channel_report",
+              "link_reported",
+              "mail_auth_anomaly",
+              "sensitive_request",
+              "reported_disclosure",
+              "payment_request",
+              "installation_request",
+              "transaction_status"
+            ],
+            "title": "Code"
+          },
+          "finding_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sensitive_request",
+                  "reported_disclosure",
+                  "mail_auth_anomaly",
+                  "cleartext_url",
+                  "literal_ip_url",
+                  "idn_encoded_url",
+                  "nondefault_url_port",
+                  "reply_domain_mismatch",
+                  "reported_link",
+                  "reported_payment_request",
+                  "reported_install_request",
+                  "reported_transaction_status"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Code"
+          },
+          "evidence_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Evidence Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "evidence_fields"
+        ],
+        "title": "GraphStage"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2929,6 +3260,16 @@
               }
             ]
           },
+          "fraud_graph": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FraudGraphAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "signals": {
             "items": {
               "$ref": "#/components/schemas/AssessmentSignal"
@@ -2990,6 +3331,28 @@
           "right"
         ],
         "title": "MatchEvidence"
+      },
+      "NearbyReport": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "gap_seconds": {
+            "type": "number",
+            "maximum": 1800.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Gap Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "gap_seconds"
+        ],
+        "title": "NearbyReport"
       },
       "NetworkObservation": {
         "properties": {
@@ -3476,6 +3839,71 @@
         ],
         "title": "ReferenceSnapshot"
       },
+      "ReviewPath": {
+        "properties": {
+          "path_id": {
+            "type": "string",
+            "title": "Path Id"
+          },
+          "ordering": {
+            "type": "string",
+            "const": "reported_time_only",
+            "title": "Ordering",
+            "default": "reported_time_only"
+          },
+          "event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Event Ids"
+          },
+          "hops": {
+            "items": {
+              "$ref": "#/components/schemas/GraphHop"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Hops"
+          },
+          "span_seconds": {
+            "type": "number",
+            "maximum": 3600.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Span Seconds"
+          },
+          "attention_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Attention Event Ids"
+          },
+          "channel_count": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 2.0,
+            "title": "Channel Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path_id",
+          "event_ids",
+          "hops",
+          "span_seconds",
+          "attention_event_ids",
+          "channel_count"
+        ],
+        "title": "ReviewPath"
+      },
       "SMSSource": {
         "properties": {
           "application": {
@@ -3538,6 +3966,48 @@
           "channel"
         ],
         "title": "SMSSource"
+      },
+      "SeparateObservation": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "no_direct_match",
+            "title": "Status",
+            "default": "no_direct_match"
+          },
+          "preceding_attention_reports": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyReport"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Preceding Attention Reports"
+          },
+          "omitted_preceding_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Omitted Preceding Count"
+          },
+          "timeline_context_only": {
+            "type": "boolean",
+            "const": true,
+            "title": "Timeline Context Only",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "preceding_attention_reports",
+          "omitted_preceding_count"
+        ],
+        "title": "SeparateObservation"
       },
       "StepChange": {
         "properties": {
