@@ -2,11 +2,10 @@
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from uuid import uuid4
-from app.models.event import EventRecord, EventSubmission, Indicator
+from app.models.event import ActionContext, EventRecord, EventSource, EventSubmission, Indicator, IntakeProvenance, NetworkObservation, StoredContext
 
 
-def normalise(submission: EventSubmission) -> EventRecord:
-    source = submission.source
+def extract_indicators(source: EventSource, network: list[NetworkObservation], context: ActionContext) -> list[Indicator]:
     indicators: list[Indicator] = []
 
     def add(kind, value, path, provenance="reported", role=None):
@@ -49,12 +48,17 @@ def normalise(submission: EventSubmission) -> EventRecord:
         add("app_package", source.package_name, "source.package_name")
         link(source.link, "source.link")
 
-    for i, observation in enumerate(submission.network):
+    for i, observation in enumerate(network):
         add("ip", observation.ip, f"network[{i}].ip", role=observation.role)
-    add("organisation", submission.context.claimed_organisation, "context.claimed_organisation")
+    add("organisation", context.claimed_organisation, "context.claimed_organisation")
+    return indicators
+
+
+def normalise(submission: EventSubmission, intake: IntakeProvenance | None = None) -> EventRecord:
+    source = submission.source
     return EventRecord(
         event_id=uuid4(),
-        event_type=channel,
+        event_type=source.channel,
         source=source,
         occurred_at=submission.occurred_at.astimezone(timezone.utc),
         occurrence_offset=submission.occurred_at.strftime("%z"),
@@ -64,8 +68,8 @@ def normalise(submission: EventSubmission) -> EventRecord:
             obs.model_copy(update={"observed_at": obs.observed_at.astimezone(timezone.utc)})
             if obs.observed_at else obs for obs in submission.network
         ],
-        context=submission.context,
-        indicators=indicators,
+        context=StoredContext(**submission.context.model_dump(), intake=intake),
+        indicators=extract_indicators(source, submission.network, submission.context),
         collection_method=submission.collection_method,
         consent_to_store=submission.consent_to_store,
     )

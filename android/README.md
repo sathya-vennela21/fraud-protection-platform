@@ -39,3 +39,12 @@ foreground alert monitoring. The app requests notification permission when
 needed and polls the synthetic feed while resumed. The in-app alert feed works
 even if notifications are denied. See [CE-05 alert delivery](../docs/threatguard-alerts.md)
 for manual device acceptance and scope.
+
+### CE-15 reviewed intake
+
+After connecting a new synthetic workspace, choose a channel, attest fictional
+data and select **Preview built-in fictional example**. Review the normalized
+server preview, then **Confirm storage and assessment**. Discarding the preview
+does not create an event. The preview expires after 10 minutes or backend
+restart. Retry a fixed sample safely with its stable submission ID. Edited
+reports remain local. See [CE-15](../docs/authorized-intake.md).

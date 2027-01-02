@@ -145,13 +145,29 @@ class NetworkObservation(StrictModel):
         return ip_address(value).compressed
 
 
-class Context(StrictModel):
+class ActionContext(StrictModel):
     claimed_organisation: ShortText | None = None
     requested_action: Literal["click_link", "share_otp", "share_credentials",
                               "make_payment", "install_app", "none", "unknown"] = "unknown"
     sensitive_info_shared: Literal["otp", "credentials", "card_details", "none", "unknown"] = "unknown"
+
+
+class Context(ActionContext):
     # This is a user-written, already sanitized summary; do not submit original messages.
     sanitised_summary: Annotated[str, StringConstraints(max_length=1000)] | None = None
+
+
+class IntakeProvenance(StrictModel):
+    version: Literal["1.0"] = "1.0"
+    method: Literal["reviewed_metadata"] = "reviewed_metadata"
+    client: Literal["structured_api", "android_debug", "dashboard"]
+    source_method: Literal["manual_metadata", "selected_metadata_export", "built_in_fixture"]
+    consent_scope: Literal["store_and_assess_synthetic_report"] = "store_and_assess_synthetic_report"
+
+
+class StoredContext(Context):
+    # Additive server metadata; omit absent provenance for existing snapshots/clients.
+    intake: IntakeProvenance | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class EventSubmission(StrictModel):
@@ -183,7 +199,7 @@ class EventRecord(StrictModel):
     captured_at: AwareDatetime | None
     ingested_at: AwareDatetime
     network: list[NetworkObservation]
-    context: Context
+    context: StoredContext
     indicators: list[Indicator]
     collection_method: Literal["manual_report", "synthetic_fixture"]
     verification_status: Literal["unverified"] = "unverified"

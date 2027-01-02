@@ -47,6 +47,29 @@ class ProtectedPostgresTests(unittest.TestCase):
         self.assertEqual(response.status_code,expected,response.text)
         return response.json()
 
+    def test_reviewed_intake_persists_provenance_and_enforces_owner(self):
+        from tests.test_intake import draft_for
+        draft = draft_for("email", client="structured_api", source_method="selected_metadata_export")
+        preview_path=self.prefix+"/intake/preview"
+        confirm_path=self.prefix+"/intake/confirm"
+        self.assertEqual(self.client.post(preview_path,json=draft).status_code,401)
+        self.assertEqual(self.client.post(preview_path,json=draft,headers=self.headers[1]).status_code,404)
+        result=self.client.post(preview_path,json=draft,headers=self.headers[0])
+        self.assertEqual(result.status_code,200,result.text)
+        review=result.json()
+        with self.repo.transaction() as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM events").fetchone()[0],0)
+        body={"draft":review["draft"],"preview_token":review["preview_token"],"consent_to_store_and_assess":True}
+        self.assertEqual(self.client.post(confirm_path,json=body,headers=self.headers[1]).status_code,404)
+        confirmed=self.client.post(confirm_path,json=body,headers=self.headers[0])
+        self.assertEqual(confirmed.status_code,200,confirmed.text)
+        record=confirmed.json()["events"][0]
+        self.assertEqual(record["context"]["intake"]["method"],"reviewed_metadata")
+        with self.repo.transaction() as conn:
+            self.assertEqual(conn.execute("SELECT context FROM events").fetchone()[0],record["context"])
+        self.assertEqual(self.client.post(confirm_path,json=body,headers=self.headers[0]).json(),confirmed.json())
+        self.assertEqual(self.client.get(self.prefix,headers=self.headers[0]).json(),confirmed.json())
+
     def test_full_replay_persists_normalized_rows_and_assistance_recovery(self):
         for ch in ("web","email","call","sms","notification","transaction"):
             state=self.submit(ch)

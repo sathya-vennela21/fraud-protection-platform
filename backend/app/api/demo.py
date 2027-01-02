@@ -6,6 +6,8 @@ from app.core.access import ScopedRepository
 
 from app.core.demo_repository import Conflict, MissingWorkspace
 from app.models.workspace import DemoSubmission, IncidentUpdate, Workspace
+from app.models.intake import IntakeDraft, IntakePreview, IntakeConfirmation
+from app.services.intake import preview, approved
 from app.models.assistance import AnswerInput, AssistanceState
 from app.models.recovery import RecoveryState, RecoveryUpdate
 from app.models.alerts import AlertFeed, AlertAcknowledgement
@@ -38,6 +40,31 @@ def read(workspace_id: UUID, repo: ScopedRepository):
 def submit(workspace_id: UUID, body: DemoSubmission, repo: ScopedRepository):
     try:
         return repo.submit(workspace_id, body)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace not found") from None
+    except Conflict as exc:
+        raise HTTPException(409, str(exc)) from None
+    except ValueError:
+        raise HTTPException(422, "Only valid synthetic reports may be submitted") from None
+
+
+@router.post("/{workspace_id}/intake/preview", response_model=IntakePreview)
+def preview_intake(workspace_id: UUID, body: IntakeDraft, repo: ScopedRepository, request: Request):
+    try:
+        repo.get(workspace_id)  # Same access and owner checks, no write.
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace not found") from None
+    return preview(request.app.state.intake_secret, workspace_id, body)
+
+
+@router.post("/{workspace_id}/intake/confirm", response_model=Workspace)
+def confirm_intake(workspace_id: UUID, body: IntakeConfirmation, repo: ScopedRepository, request: Request):
+    try:
+        repo.get(workspace_id)
+        if not approved(request.app.state.intake_secret, workspace_id, body.draft, body.preview_token):
+            raise HTTPException(409, "Preview expired or does not match; review the report again")
+        draft = body.draft
+        return repo.submit(workspace_id, DemoSubmission(submission_id=draft.submission_id, event=draft.submission()), draft.provenance())
     except MissingWorkspace:
         raise HTTPException(404, "Demo workspace not found") from None
     except Conflict as exc:

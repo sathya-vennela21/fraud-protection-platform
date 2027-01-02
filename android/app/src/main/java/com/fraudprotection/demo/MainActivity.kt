@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -19,6 +20,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,8 +53,11 @@ private fun ReportScreen(activity: ComponentActivity) {
     var accessToken by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var sendResult by remember { mutableStateOf("") }
+    // The returned preview is scoped to the exact workspace, token and channel.
+    var serverReview by remember(workspaceId, accessToken, draft.channel, draft.consent) { mutableStateOf<JsonObject?>(null) }
 
     fun update(next: ReportDraft) {
+        if (sending) return
         draft = next
         errors = emptyList()
         preview = null
@@ -80,7 +86,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE1F2EB))) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Synthetic data only", color = Teal, fontWeight = FontWeight.Bold)
-                        Text("No real OTPs, card details, passwords, messages or personal reports. Preview is local. Debug submission sends only a built-in fictional example when you choose Send.", style = MaterialTheme.typography.bodySmall)
+                        Text("No real OTPs, card details, passwords, messages or personal reports. Preview is local. Connected preview reviews a built-in example; confirm separately to store and assess.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Text("Where did it come from?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -97,7 +103,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                                     }
                                 },
                                 label = { Text(channel.label) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).testTag("channel-"+channel.wireName),
                             )
                         }
                     }
@@ -137,7 +143,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = draft.consent, onCheckedChange = { update(draft.copy(consent=it)) })
+                    Checkbox(checked = draft.consent, onCheckedChange = { update(draft.copy(consent=it)) }, modifier=Modifier.testTag("consent"))
                     Text("I confirm fictional data only; preview is local and sending requires a separate action.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 }
                 if(errors.isNotEmpty()) Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.errorContainer)) {
@@ -164,8 +170,8 @@ private fun ReportScreen(activity: ComponentActivity) {
                     }
                 }
                 if (BuildConfig.DEBUG) FormCard("Local integration") {
-                    Text("Create a workspace in the web dashboard. Paste its ID and use adb reverse tcp:8000 tcp:8000. Only the selected built-in channel example is sent; edits are not transmitted.", style=MaterialTheme.typography.bodySmall)
-                    ReportField(workspaceId, "Demo workspace ID", { workspaceId=it; sendResult="" }, maxLength=36)
+                    Text("Create a workspace in the web dashboard. Paste its ID and use adb reverse tcp:8000 tcp:8000. Review the selected built-in example in the backend, then separately confirm storage and assessment. Edits are not transmitted.", style=MaterialTheme.typography.bodySmall)
+                    ReportField(workspaceId, "Demo workspace ID", { if(!sending) { workspaceId=it; sendResult="" } }, maxLength=36, tag="workspace-id")
                     OutlinedTextField(
                         value=accessToken,
                         onValueChange={ accessToken=it.trim().take(128); sendResult="" },
@@ -174,7 +180,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                         visualTransformation=PasswordVisualTransformation(),
                         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),
                         enabled=!sending,
-                        modifier=Modifier.fillMaxWidth(),
+                        modifier=Modifier.fillMaxWidth().testTag("access-token"),
                     )
                     Text("Leave blank for local SQLite mode. The protected-mode token exists only in this screen's memory.",style=MaterialTheme.typography.bodySmall)
                     Button(
@@ -184,18 +190,45 @@ private fun ReportScreen(activity: ComponentActivity) {
                             val workspace = workspaceId
                             val token = accessToken
                             sending = true
+                            serverReview = null
                             sendResult = ""
                             scope.launch {
-                                sendResult = try {
-                                    withContext(Dispatchers.IO) { DemoApi.send(workspace, chosen, token) }
+                                try {
+                                    val review = withContext(Dispatchers.IO) { DemoApi.preview(workspace, chosen, token) }
+                                    if(workspaceId==workspace && accessToken==token && draft.channel==chosen && draft.consent) {
+                                        serverReview=review
+                                        sendResult="Preview ready · nothing stored"
+                                    }
                                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                                catch (_: Exception) { "Could not submit. Check the loopback backend, adb reverse, workspace ID and access token; retry is safe." }
+                                catch (_: Exception) { sendResult="Could not preview. Check the local backend and workspace." }
                                 finally { sending = false }
                             }
                         },
-                        modifier=Modifier.fillMaxWidth(),
-                    ) { Text(if(sending) "Sending…" else "Send built-in fictional example") }
-                    if(sendResult.isNotBlank()) Text(sendResult,style=MaterialTheme.typography.bodySmall)
+                        modifier=Modifier.fillMaxWidth().testTag("preview-source-report"),
+                    ) { Text("Preview built-in fictional example") }
+                    serverReview?.let { review ->
+                        Text("Metadata to store (unverified)", fontWeight=FontWeight.SemiBold)
+                        Text(Json { prettyPrint=true }.encodeToString(JsonObject.serializer(), review.getValue("draft") as JsonObject),fontFamily=FontFamily.Monospace,fontSize=11.sp)
+                        Button(
+                            enabled=!sending && draft.consent,
+                            onClick={
+                                val workspace=workspaceId
+                                val token=accessToken
+                                sending=true
+                                scope.launch {
+                                    try {
+                                        sendResult=withContext(Dispatchers.IO) { DemoApi.confirm(workspace,review,token) }
+                                        serverReview=null
+                                    } catch(e:kotlinx.coroutines.CancellationException) { throw e }
+                                    catch(_:Exception) { sendResult="Could not confirm. Retry or preview again if expired." }
+                                    finally { sending=false }
+                                }
+                            },
+                            modifier=Modifier.fillMaxWidth().testTag("send-report"),
+                        ) { Text(if(sending) "Working…" else "Confirm storage and assessment") }
+                        OutlinedButton(onClick={serverReview=null;sendResult="Preview discarded"}, enabled=!sending,modifier=Modifier.fillMaxWidth()) { Text("Discard preview") }
+                    }
+                    if(sendResult.isNotBlank()) Text(sendResult,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("send-result"))
                     key(workspaceId,accessToken) { ThreatGuardMonitor(activity,workspaceId,accessToken) }
                 }
                 OutlinedButton(onClick = { update(ReportDraft(channel=draft.channel)); networkExpanded=false }, modifier=Modifier.fillMaxWidth()) { Text("Clear report") }
@@ -216,12 +249,12 @@ private fun FormCard(title: String, content: @Composable ColumnScope.() -> Unit)
 }
 
 @Composable
-private fun ReportField(value: String, label: String, onChange: (String)->Unit, keyboard: KeyboardType=KeyboardType.Text, maxLength:Int=200) {
+private fun ReportField(value: String, label: String, onChange: (String)->Unit, keyboard: KeyboardType=KeyboardType.Text, maxLength:Int=200, tag:String?=null) {
     OutlinedTextField(
         value=value, onValueChange={ if(it.length<=maxLength) onChange(it) },
         label={ Text(label) }, singleLine=true,
         keyboardOptions=KeyboardOptions(keyboardType=keyboard),
-        modifier=Modifier.fillMaxWidth(),
+        modifier=Modifier.fillMaxWidth().then(if(tag!=null) Modifier.testTag(tag) else Modifier),
     )
 }
 

@@ -49,6 +49,21 @@ def check(path: Path):
             tx = next(e for e in workspace["events"] if e["event_type"]=="transaction")
             assert tx["event_id"] in workspace["assessment"]["unlinked_event_ids"]
             assert client.get(endpoint).json() == workspace
+            reviewed = client.post("/api/v1/demo/workspaces").json()
+            prefix = "/api/v1/demo/workspaces/" + reviewed["workspace_id"]
+            for sample in samples:
+                draft = {k:v for k,v in sample.items() if k not in {"collection_method", "consent_to_store"}}
+                draft.update(submission_id=str(uuid4()), fictional_only=True, source_method="built_in_fixture", client="android_debug")
+                response = client.post(prefix+"/intake/preview", json=draft)
+                assert response.status_code == 200, response.text
+                preview = response.json()
+                body = {"draft":preview["draft"], "preview_token":preview["preview_token"], "consent_to_store_and_assess":True}
+                response = client.post(prefix+"/intake/confirm", json=body)
+                assert response.status_code == 200, response.text
+                reviewed = response.json()
+                assert reviewed["events"][-1]["context"]["intake"]["client"] == "android_debug"
+            assert len(reviewed["events"]) == 6 and reviewed["assessment"]["priority"] == "protect_now"
+            assert len(reviewed["incidents"]) == 1
         web = records["web"]
         assert web["network"][0]["ip"] == "192.0.2.12"
         assert web["network"][0]["port"] == 443

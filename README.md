@@ -134,3 +134,12 @@ review paths across existing direct candidate relationships, shows observed
 stage cues, bridge reports and separate time-only context in the dashboard,
 and feeds unchanged candidate components into incident reconciliation.
 No inferred edges, confirmed attack chains, risk scoring or AI.
+
+## Reviewed source intake (CE-15)
+
+[Authorized metadata intake](docs/authorized-intake.md) adds a consent-gated
+preview and confirmation API for six fictional source channels, preserves
+reported source/time/network metadata and intake provenance, and automatically
+runs the existing workspace pipeline only after confirmation. The dashboard
+and Android debug client support review of built-in samples. Real-data
+collection and production consent/access infrastructure remain deferred.

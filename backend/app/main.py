@@ -1,5 +1,6 @@
 """Synthetic prototype: local SQLite or protected PostgreSQL; never public-facing."""
 import os
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Request
@@ -21,6 +22,7 @@ def create_app(db_path: Path | None = None, access: AccessConfig | None = None,
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.access = configuration
+        app.state.intake_secret = secrets.token_bytes(32)
         app.state.intelligence_path = (intelligence_path if intelligence_path is not None
                                        else Path(os.getenv("FRAUD_INTELLIGENCE_DB", str(DEFAULT_DB))))
         if configuration.mode == "protected":
