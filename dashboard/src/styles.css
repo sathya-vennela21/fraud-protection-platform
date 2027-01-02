@@ -280,3 +280,32 @@ h1 { font-size: clamp(25px,3vw,33px); line-height: 1.14; letter-spacing: -1.2px;
 .cve-applicability { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
 .cve-applicability p { font-size: 13px; line-height: 1.55; margin-bottom: 6px; }
 .cve-applicability small { color: var(--subtle); }
+
+/* Evidence paths and non-causal reported timeline. */
+.fraudgraph-panel h4 { font-size: 13px; margin: 10px 0 6px; }
+.fraudgraph-panel p, .fraudgraph-panel small, .fraudgraph-panel strong { overflow-wrap: anywhere; }
+.fraudgraph-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.fraudgraph-overview > div { border:1px solid var(--line); border-radius:8px; padding:10px; }
+.fraudgraph-overview strong { display:block; font-size:20px; }
+.fraudgraph-overview small { display:block; color:var(--subtle); font-size:11px; }
+.fraudgraph-component { border:1px solid var(--line); border-radius:9px; padding:12px; margin:10px 0; min-width:0; }
+.graph-timeline { list-style:none; padding:0 0 0 14px; margin:12px 0; border-left:2px solid var(--line); }
+.graph-timeline > li { position:relative; padding:6px 0 10px; font-size:13px; }
+.graph-timeline > li::before { content:""; position:absolute; width:8px; height:8px; background:var(--teal); border:3px solid white; border-radius:50%; left:-21px; top:7px; }
+.graph-stage-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+.graph-stage,.graph-bridge { font-size:11px; background:#eef5f6; color:var(--ink); padding:3px 7px; border-radius:5px; }
+.graph-bridge { background:#fff3dc; color:#79501b; }
+.graph-path-list,.graph-hop-list { list-style:none; padding:0; }
+.graph-path-list > li { border:1px solid var(--line); border-radius:7px; margin:9px 0; padding:10px; min-width:0; }
+.graph-path-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px; font-size:12px; }
+.graph-path-head small { color:var(--subtle); }
+.graph-path-strip { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:9px 0; }
+.graph-path-strip svg { color:var(--subtle); flex:0 0 14px; }
+.graph-path-node { font-size:11px; font-weight:650; color:#155d57; background:var(--teal-light); border-radius:6px; padding:6px; max-width:100%; }
+.graph-path-list summary,.graph-separate summary { cursor:pointer; font-size:12px; color:var(--subtle); }
+.graph-hop-list > li { border-top:1px solid var(--line); padding:8px 0; font-size:12px; }
+.graph-hop-list small { display:block; color:var(--subtle); }
+.graph-caution { color:#79501b; background:#fff7e8; padding:8px; border-radius:6px; font-size:12px; margin:8px 0; }
+.graph-separate { border-top:1px solid var(--line); margin-top:12px; padding-top:6px; }
+.graph-separate-item { border:1px dashed #b8c6cc; padding:9px; border-radius:7px; margin:8px 0; font-size:13px; }
+.graph-separate-item p,.graph-separate-item ul { font-size:12px; margin:6px 0; color:var(--subtle); }

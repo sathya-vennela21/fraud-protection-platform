@@ -70,6 +70,14 @@ class ProtectedPostgresTests(unittest.TestCase):
         self.assertEqual(by_channel["call"]["direct_support"][0]["evidence"]["channel"],"sms")
         self.assertEqual(by_channel["transaction"]["direct_support"],[])
         self.assertEqual(sense["cve_applicability"]["candidate_cves"],[])
+        graph=state["assessment"]["fraud_graph"]
+        self.assertEqual(len(graph["nodes"]),6)
+        component=graph["components"][0]
+        self.assertEqual(component["event_ids"],state["incidents"][0]["event_ids"])
+        self.assertEqual(component["direct_edge_count"],7)
+        self.assertEqual(len(component["review_paths"]),2)
+        self.assertEqual(len(component["bridge_event_ids"]),1)
+        self.assertEqual(graph["separate_observations"][0]["event_id"],state["assessment"]["unlinked_event_ids"][0])
         self.assertEqual(self.client.get(self.prefix, headers=self.headers[0]).json(), state)
 
         with self.repo.transaction() as conn:

@@ -3,6 +3,7 @@ import { ChevronRight, ShieldAlert, Link2, Clock3 } from 'lucide-react'
 import snapshots from './data/investigation.json'
 import IntelligencePanel from './IntelligencePanel.jsx'
 import AttackSensePanel from './AttackSensePanel.jsx'
+import FraudGraphPanel from './FraudGraphPanel.jsx'
 import { CHANNELS, formatTime, humanise } from './eventModel.js'
 
 const PRIORITIES = {
@@ -66,6 +67,7 @@ export default function Investigation({ events, live=false, liveResult=null }) {
       </section>
       <IntelligencePanel enrichment={result.intelligence_enrichment} eventLabel={eventLabel}/>
       <AttackSensePanel assessment={result.attack_sense} eventLabel={eventLabel}/>
+      <FraudGraphPanel graph={result.fraud_graph} eventLabel={eventLabel}/>
       <div className="investigation-grid">
         <section className="investigation-subpanel" aria-label="Evidence and candidate links">
           <h3><Link2 size={17}/> Candidate relationships</h3>
