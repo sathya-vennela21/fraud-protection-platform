@@ -36,6 +36,18 @@ with sync_playwright() as p:
     social.locator("summary").click()
     expect(social.get_by_text("Payload SHA-256:",exact=False)).to_be_visible()
     expect(page.get_by_role("region", name="Fraud investigation demo").locator(".link-list > li")).to_have_count(7)
+    attacks = page.get_by_role("region", name="AttackSense hypotheses")
+    expect(attacks.locator(".attack-sense-list > li")).to_have_count(3)
+    suspected = attacks.locator(".attack-sense-list > li").filter(has=page.locator("summary").filter(has_text="Call ·"))
+    suspected.locator("summary").first.click()
+    expect(suspected.get_by_text("Suspected · unverified", exact=True)).to_be_visible()
+    expect(suspected.get_by_text("Directly linked report: SMS", exact=False)).to_be_visible()
+    expect(suspected.get_by_text("SE-03 — Reported sensitive information request", exact=True)).to_be_visible()
+    expect(suspected.get_by_text("ATT&CK Enterprise · Source unavailable", exact=True)).to_be_visible()
+    disclosure = attacks.locator(".attack-sense-list > li").filter(has=page.locator("summary").filter(has_text="Transaction ·"))
+    disclosure.locator("summary").first.click()
+    expect(disclosure.get_by_text("Single report; no directly linked supporting cue.", exact=True)).to_be_visible()
+    expect(attacks.get_by_role("region",name="CVE applicability").get_by_text("No CVE assigned",exact=False)).to_be_visible()
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "intelligence mobile overflow"
     assert not outside, outside

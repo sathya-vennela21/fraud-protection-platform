@@ -358,6 +358,140 @@
       }
     ],
     "intelligence_enrichment": null,
+    "attack_sense": {
+      "version": "1.0",
+      "mode": "synthetic_demo",
+      "verdict": "unverified",
+      "reference_context": "not_evaluated",
+      "hypotheses": [
+        {
+          "hypothesis_id": "possible_social_engineering:7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "pattern_code": "possible_social_engineering",
+          "title": "Possible deceptive sensitive-information request",
+          "state": "suspected_unverified",
+          "support_level": "directly_linked_reports",
+          "anchor": {
+            "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+            "channel": "call",
+            "occurred_at": "2026-12-20T04:35:00Z",
+            "finding_code": "sensitive_request",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "basis": "reported"
+          },
+          "direct_support": [
+            {
+              "evidence": {
+                "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                "channel": "sms",
+                "occurred_at": "2026-12-20T04:38:00Z",
+                "finding_code": "sensitive_request",
+                "evidence_fields": [
+                  "context.requested_action"
+                ],
+                "basis": "reported"
+              },
+              "matched_kinds": [
+                "phone"
+              ],
+              "anchor_fields": [
+                "source.caller_number"
+              ],
+              "related_fields": [
+                "source.sender_id"
+              ],
+              "gap_seconds": 180.0
+            }
+          ],
+          "additional_direct_support_count": 0,
+          "references": [],
+          "explanation": "A communication report describes a request for authentication or credential information. Treat this as a suspected social-engineering pattern for review only.",
+          "alternatives": [
+            "The request may have been misreported or associated with legitimate authentication."
+          ],
+          "verification_needed": [
+            "Independently verify the requester through a trusted channel.",
+            "Review the authorized interaction evidence to establish whether the request was deceptive."
+          ]
+        },
+        {
+          "hypothesis_id": "possible_social_engineering:bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+          "pattern_code": "possible_social_engineering",
+          "title": "Possible deceptive sensitive-information request",
+          "state": "suspected_unverified",
+          "support_level": "directly_linked_reports",
+          "anchor": {
+            "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+            "channel": "sms",
+            "occurred_at": "2026-12-20T04:38:00Z",
+            "finding_code": "sensitive_request",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "basis": "reported"
+          },
+          "direct_support": [
+            {
+              "evidence": {
+                "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                "channel": "call",
+                "occurred_at": "2026-12-20T04:35:00Z",
+                "finding_code": "sensitive_request",
+                "evidence_fields": [
+                  "context.requested_action"
+                ],
+                "basis": "reported"
+              },
+              "matched_kinds": [
+                "phone"
+              ],
+              "anchor_fields": [
+                "source.sender_id"
+              ],
+              "related_fields": [
+                "source.caller_number"
+              ],
+              "gap_seconds": 180.0
+            }
+          ],
+          "additional_direct_support_count": 0,
+          "references": [],
+          "explanation": "A communication report describes a request for authentication or credential information. Treat this as a suspected social-engineering pattern for review only.",
+          "alternatives": [
+            "The request may have been misreported or associated with legitimate authentication."
+          ],
+          "verification_needed": [
+            "Independently verify the requester through a trusted channel.",
+            "Review the authorized interaction evidence to establish whether the request was deceptive."
+          ]
+        }
+      ],
+      "no_hypothesis_event_ids": [
+        "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "9d714069-75b1-5210-9b5d-830552291bc4"
+      ],
+      "cve_applicability": {
+        "status": "not_assessable",
+        "kev_source_status": "not_evaluated",
+        "candidate_cves": [],
+        "missing_requirements": [
+          "Verified affected product identity",
+          "Verified installed/affected version",
+          "Authoritative affected-version criteria",
+          "Independent evidence of exploit applicability or exploitation"
+        ],
+        "explanation": "Current reports and the KEV projection do not provide verified affected-product/version or exploit evidence. No CVE is assigned even when KEV is current."
+      },
+      "limitations": [
+        "All hypotheses are unverified. Suspected describes a review candidate, not a confirmed attack or calibrated probability.",
+        "Directly linked reports are not independent corroboration or proof of a common attacker. No new or transitive edges are inferred.",
+        "Separate disclosure and transaction reports do not prove money loss or membership in an attack chain.",
+        "Catalog candidates are contextual taxonomy references at assessment time, never proof of technique execution; missing sources are not safe verdicts.",
+        "No CVE applicability, model inference, scoring, incident membership, alert or protective guidance changes are made."
+      ]
+    },
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -412,6 +546,7 @@
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
       "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "AttackSense offers unverified hypotheses and a CVE applicability gate; it cannot change priorities, links, incidents or alerts.",
       "Intelligence enrichment supplies reference context only; it does not score, link, create incidents or route protective alerts.",
       "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."
     ]
@@ -814,6 +949,167 @@
       }
     ],
     "intelligence_enrichment": null,
+    "attack_sense": {
+      "version": "1.0",
+      "mode": "synthetic_demo",
+      "verdict": "unverified",
+      "reference_context": "not_evaluated",
+      "hypotheses": [
+        {
+          "hypothesis_id": "possible_social_engineering:7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+          "pattern_code": "possible_social_engineering",
+          "title": "Possible deceptive sensitive-information request",
+          "state": "suspected_unverified",
+          "support_level": "directly_linked_reports",
+          "anchor": {
+            "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+            "channel": "call",
+            "occurred_at": "2026-12-20T04:35:00Z",
+            "finding_code": "sensitive_request",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "basis": "reported"
+          },
+          "direct_support": [
+            {
+              "evidence": {
+                "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+                "channel": "sms",
+                "occurred_at": "2026-12-20T04:38:00Z",
+                "finding_code": "sensitive_request",
+                "evidence_fields": [
+                  "context.requested_action"
+                ],
+                "basis": "reported"
+              },
+              "matched_kinds": [
+                "phone"
+              ],
+              "anchor_fields": [
+                "source.caller_number"
+              ],
+              "related_fields": [
+                "source.sender_id"
+              ],
+              "gap_seconds": 180.0
+            }
+          ],
+          "additional_direct_support_count": 0,
+          "references": [],
+          "explanation": "A communication report describes a request for authentication or credential information. Treat this as a suspected social-engineering pattern for review only.",
+          "alternatives": [
+            "The request may have been misreported or associated with legitimate authentication."
+          ],
+          "verification_needed": [
+            "Independently verify the requester through a trusted channel.",
+            "Review the authorized interaction evidence to establish whether the request was deceptive."
+          ]
+        },
+        {
+          "hypothesis_id": "possible_social_engineering:bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+          "pattern_code": "possible_social_engineering",
+          "title": "Possible deceptive sensitive-information request",
+          "state": "suspected_unverified",
+          "support_level": "directly_linked_reports",
+          "anchor": {
+            "event_id": "bb8bbaff-731b-53e1-924a-b5b060f8a6e1",
+            "channel": "sms",
+            "occurred_at": "2026-12-20T04:38:00Z",
+            "finding_code": "sensitive_request",
+            "evidence_fields": [
+              "context.requested_action"
+            ],
+            "basis": "reported"
+          },
+          "direct_support": [
+            {
+              "evidence": {
+                "event_id": "7b9fb3f0-1148-5ca7-8d57-a485ecfc0aad",
+                "channel": "call",
+                "occurred_at": "2026-12-20T04:35:00Z",
+                "finding_code": "sensitive_request",
+                "evidence_fields": [
+                  "context.requested_action"
+                ],
+                "basis": "reported"
+              },
+              "matched_kinds": [
+                "phone"
+              ],
+              "anchor_fields": [
+                "source.sender_id"
+              ],
+              "related_fields": [
+                "source.caller_number"
+              ],
+              "gap_seconds": 180.0
+            }
+          ],
+          "additional_direct_support_count": 0,
+          "references": [],
+          "explanation": "A communication report describes a request for authentication or credential information. Treat this as a suspected social-engineering pattern for review only.",
+          "alternatives": [
+            "The request may have been misreported or associated with legitimate authentication."
+          ],
+          "verification_needed": [
+            "Independently verify the requester through a trusted channel.",
+            "Review the authorized interaction evidence to establish whether the request was deceptive."
+          ]
+        },
+        {
+          "hypothesis_id": "reported_sensitive_disclosure:bee7638d-6171-59f8-bd27-87a16f2258e0",
+          "pattern_code": "reported_sensitive_disclosure",
+          "title": "Potential account exposure after reported disclosure",
+          "state": "review_only",
+          "support_level": "single_report",
+          "anchor": {
+            "event_id": "bee7638d-6171-59f8-bd27-87a16f2258e0",
+            "channel": "transaction",
+            "occurred_at": "2026-12-20T04:42:00Z",
+            "finding_code": "reported_disclosure",
+            "evidence_fields": [
+              "context.sensitive_info_shared"
+            ],
+            "basis": "reported"
+          },
+          "direct_support": [],
+          "additional_direct_support_count": 0,
+          "references": [],
+          "explanation": "The reporter indicates sensitive information was shared. This is an exposure concern, not evidence of exploit execution, unauthorized payment or an identified attacker.",
+          "alternatives": [
+            "The disclosure may relate to legitimate account activity; the reported outcome is unverified."
+          ],
+          "verification_needed": [
+            "Verify the affected account and reported disclosure independently; confirm any financial outcome with the provider."
+          ]
+        }
+      ],
+      "no_hypothesis_event_ids": [
+        "cb0f6d9a-ef80-55da-be29-dbdb97f04950",
+        "f35f6c1e-762e-572d-bac4-6133b50c4cfa",
+        "9d714069-75b1-5210-9b5d-830552291bc4"
+      ],
+      "cve_applicability": {
+        "status": "not_assessable",
+        "kev_source_status": "not_evaluated",
+        "candidate_cves": [],
+        "missing_requirements": [
+          "Verified affected product identity",
+          "Verified installed/affected version",
+          "Authoritative affected-version criteria",
+          "Independent evidence of exploit applicability or exploitation"
+        ],
+        "explanation": "Current reports and the KEV projection do not provide verified affected-product/version or exploit evidence. No CVE is assigned even when KEV is current."
+      },
+      "limitations": [
+        "All hypotheses are unverified. Suspected describes a review candidate, not a confirmed attack or calibrated probability.",
+        "Directly linked reports are not independent corroboration or proof of a common attacker. No new or transitive edges are inferred.",
+        "Separate disclosure and transaction reports do not prove money loss or membership in an attack chain.",
+        "Catalog candidates are contextual taxonomy references at assessment time, never proof of technique execution; missing sources are not safe verdicts.",
+        "No CVE applicability, model inference, scoring, incident membership, alert or protective guidance changes are made."
+      ]
+    },
     "signals": [
       {
         "code": "mail_auth_anomaly",
@@ -888,6 +1184,7 @@
       "IP, domain-only, merchant and organization observations cannot independently link records. Missing observations remain unknown.",
       "Report times may be inaccurate; a selected unlinked transaction must not be described as part of the matched chain.",
       "Priority is a rules-based protective attention level, not a calibrated risk probability. No CVE, TTP or AI model verdict.",
+      "AttackSense offers unverified hypotheses and a CVE applicability gate; it cannot change priorities, links, incidents or alerts.",
       "Intelligence enrichment supplies reference context only; it does not score, link, create incidents or route protective alerts.",
       "Event detection findings expose additional review cues; only sensitive requests, reported disclosure and mail authentication failures feed existing protective rules. Other findings neither create links nor trigger alerts."
     ]
