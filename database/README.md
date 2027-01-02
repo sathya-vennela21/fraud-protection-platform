@@ -47,3 +47,14 @@ role setup and tests. Never deploy the disposable CI role.
 Apply `003_threatguard_alerts.sql` after 001 and 002. The private owner-scoped
 feed is written atomically with the report or assistance answer. See
 [CE-05](../docs/threatguard-alerts.md) for the additional runtime-role grants.
+
+
+### CE-16 workspace privacy
+
+Apply `004_workspace_privacy.sql` after 003 as the database administrator.
+It creates owner-scoped privacy policy and audit tables, backfills existing
+demo workspaces, and provides a narrow owner-checked workspace purge function.
+Grant runtime SELECT/INSERT on both tables, UPDATE only on policy revision,
+expiry and withdrawal columns, and EXECUTE on the purge function as specified
+in [protected setup](../docs/protected-integration.md). Do not grant direct
+DELETE/TRUNCATE or audit updates. See [privacy lifecycle](../docs/workspace-privacy.md).

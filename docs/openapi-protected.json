@@ -708,6 +708,228 @@
         }
       }
     },
+    "/api/v1/demo/workspaces/{workspace_id}/privacy": {
+      "get": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Privacy",
+        "operationId": "privacy_api_v1_demo_workspaces__workspace_id__privacy_get",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/workspaces/{workspace_id}/privacy/withdraw": {
+      "post": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Withdraw",
+        "operationId": "withdraw_api_v1_demo_workspaces__workspace_id__privacy_withdraw_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawIntake"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/workspaces/{workspace_id}/privacy/retention": {
+      "post": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Retention",
+        "operationId": "retention_api_v1_demo_workspaces__workspace_id__privacy_retention_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShortenRetention"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/workspaces/{workspace_id}/privacy/delete": {
+      "post": {
+        "tags": [
+          "synthetic integration"
+        ],
+        "summary": "Delete",
+        "operationId": "delete_api_v1_demo_workspaces__workspace_id__privacy_delete_post",
+        "security": [
+          {
+            "DemoAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteWorkspace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionReceipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1314,6 +1536,37 @@
         ],
         "title": "AttackSenseAssessment"
       },
+      "AuditEntry": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "workspace_created",
+              "workspace_migrated",
+              "report_accepted",
+              "incident_updated",
+              "assistance_answered",
+              "recovery_updated",
+              "alert_acknowledged",
+              "intake_withdrawn",
+              "retention_shortened"
+            ],
+            "title": "Action"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "recorded_at"
+        ],
+        "title": "AuditEntry"
+      },
       "CallSource": {
         "properties": {
           "application": {
@@ -1665,6 +1918,73 @@
           "explanation"
         ],
         "title": "CveApplicability"
+      },
+      "DeleteWorkspace": {
+        "properties": {
+          "confirm_workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Confirm Workspace Id"
+          },
+          "expected_workspace_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Workspace Revision"
+          },
+          "expected_privacy_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Privacy Revision"
+          },
+          "confirm_delete": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Delete"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm_workspace_id",
+          "expected_workspace_revision",
+          "expected_privacy_revision",
+          "confirm_delete"
+        ],
+        "title": "DeleteWorkspace"
+      },
+      "DeletionReceipt": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id"
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deleted At"
+          },
+          "report_count": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Report Count"
+          },
+          "deletion": {
+            "type": "string",
+            "const": "logical_workspace_purge",
+            "title": "Deletion",
+            "default": "logical_workspace_purge"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "deleted_at",
+          "report_count"
+        ],
+        "title": "DeletionReceipt"
       },
       "DemoSubmission": {
         "properties": {
@@ -3885,6 +4205,47 @@
         ],
         "title": "NotificationSource"
       },
+      "PrivacyView": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id"
+          },
+          "privacy": {
+            "$ref": "#/components/schemas/WorkspacePrivacy"
+          },
+          "workspace_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Workspace Revision"
+          },
+          "report_count": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Report Count"
+          },
+          "recent_audit": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Recent Audit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "privacy",
+          "workspace_revision",
+          "report_count",
+          "recent_audit"
+        ],
+        "title": "PrivacyView"
+      },
       "ProtectiveAction": {
         "properties": {
           "code": {
@@ -4398,6 +4759,36 @@
         ],
         "title": "SeparateObservation"
       },
+      "ShortenRetention": {
+        "properties": {
+          "expected_privacy_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Privacy Revision"
+          },
+          "days_from_now": {
+            "type": "integer",
+            "enum": [
+              1,
+              7
+            ],
+            "title": "Days From Now"
+          },
+          "confirm_shorten": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Shorten"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_privacy_revision",
+          "days_from_now",
+          "confirm_shorten"
+        ],
+        "title": "ShortenRetention"
+      },
       "StepChange": {
         "properties": {
           "kind": {
@@ -4838,6 +5229,27 @@
         ],
         "title": "WebSource"
       },
+      "WithdrawIntake": {
+        "properties": {
+          "expected_privacy_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Privacy Revision"
+          },
+          "confirm_withdraw": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Withdraw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_privacy_revision",
+          "confirm_withdraw"
+        ],
+        "title": "WithdrawIntake"
+      },
       "Workspace": {
         "properties": {
           "workspace_id": {
@@ -4856,6 +5268,16 @@
             "minimum": 0.0,
             "title": "Revision",
             "default": 0
+          },
+          "privacy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkspacePrivacy"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "events": {
             "items": {
@@ -4888,6 +5310,50 @@
           "workspace_id"
         ],
         "title": "Workspace"
+      },
+      "WorkspacePrivacy": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "policy_started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Policy Started At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "intake_withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intake Withdrawn At"
+          },
+          "expired": {
+            "type": "boolean",
+            "title": "Expired",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "policy_started_at",
+          "expires_at"
+        ],
+        "title": "WorkspacePrivacy"
       }
     },
     "securitySchemes": {

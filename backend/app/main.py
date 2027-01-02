@@ -1,7 +1,8 @@
 """Synthetic prototype: local SQLite or protected PostgreSQL; never public-facing."""
 import os
+import asyncio
 import secrets
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -13,6 +14,8 @@ from app.core.demo_repository import DemoRepository
 from app.api.demo import router as demo_router, config_router
 from app.core.access import AccessConfig
 from app.core.postgres_repository import PostgresRepository
+from app.core.privacy import ExpiredWorkspace, IntakeWithdrawn
+from app.core.retention import retention_loop
 from app.intelligence.catalog import DEFAULT_DB
 
 
@@ -39,7 +42,13 @@ def create_app(db_path: Path | None = None, access: AccessConfig | None = None,
             app.state.demo_repository.initialise()
         else:
             raise RuntimeError("Unsupported access mode")
-        yield
+        task=asyncio.create_task(retention_loop(app))
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
     app = FastAPI(title="Fraud Protection Platform", version="0.7.0", lifespan=lifespan)
     if configuration.mode == "local":
@@ -58,6 +67,14 @@ def create_app(db_path: Path | None = None, access: AccessConfig | None = None,
     @app.get("/health", tags=["system"])
     def health():
         return {"status": "ok", "schema_version": "1.0"}
+
+    @app.exception_handler(ExpiredWorkspace)
+    async def expired(request: Request, exc: ExpiredWorkspace):
+        return JSONResponse(status_code=410,content={"detail":"Workspace retention expired"})
+
+    @app.exception_handler(IntakeWithdrawn)
+    async def withdrawn(request: Request, exc: IntakeWithdrawn):
+        return JSONResponse(status_code=409,content={"detail":"Workspace intake consent was withdrawn"})
 
     @app.exception_handler(RequestValidationError)
     async def safe_validation_error(request: Request, exc: RequestValidationError):

@@ -107,6 +107,25 @@ with sync_playwright() as p:
         assert token not in page.evaluate("JSON.stringify({...localStorage,...sessionStorage})")
     assert all(e["channel"]!="transaction" for e in packet["evidence"])
     assert any(e["status"]=="retained_privately" for e in packet["evidence"])
+    if not android_workspace:
+        encrypted=recovery.locator(".encrypted-recovery")
+        encrypted.get_by_text("Encrypted recovery export / local decrypt",exact=True).click()
+        password="fictional demo export passphrase for acceptance"
+        encrypted.get_by_label("Export passphrase (16+ characters)").fill(password)
+        encrypted.get_by_label("Repeat passphrase").fill(password)
+        with page.expect_download() as encrypted_download:
+            encrypted.get_by_role("button",name="Download encrypted packet").click()
+        encrypted_file=Path(encrypted_download.value.path())
+        envelope=json.loads(encrypted_file.read_text())
+        assert envelope["cipher"]=="AES-256-GCM"
+        assert packet["anchor_event_id"] not in json.dumps(envelope)
+        expect(encrypted.get_by_label("Export passphrase (16+ characters)")).to_have_value("")
+        encrypted.get_by_label("Open encrypted packet locally").set_input_files(str(encrypted_file))
+        encrypted.get_by_label("Export passphrase (16+ characters)").fill(password)
+        with page.expect_download() as decrypted_download:
+            encrypted.get_by_role("button",name="Decrypt and download JSON").click()
+        assert json.loads(Path(decrypted_download.value.path()).read_text())==packet
+        encrypted.get_by_text("Encrypted recovery export / local decrypt",exact=True).click()
     page.get_by_role("button",name="Reset",exact=True).click()
     panel.get_by_role("button",name="Close candidate").click()
     expect(panel.get_by_text("closed",exact=True)).to_be_visible()
@@ -129,6 +148,30 @@ with sync_playwright() as p:
     expect(recovery.get_by_role("combobox",name="Progress for Secure the affected account")).to_have_value("reported_done")
     expect(alerts.get_by_text("Alert history",exact=False)).to_be_visible()
     expect(urgent_ack).to_have_count(0)
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "connected mobile overflow"
+    page.set_viewport_size({"width":1440,"height":1000})
+    if not android_workspace:
+        # Separate workspace: confirm withdrawal, then explicit purge.
+        panel.get_by_role("button",name="New workspace").click()
+        expect(page.locator(".event-row")).to_have_count(0)
+        panel.get_by_role("button",name="Replay six synthetic reports").click()
+        expect(page.locator(".event-row")).to_have_count(6,timeout=15000)
+        privacy=panel.locator(".privacy-controls")
+        privacy.get_by_text("Workspace privacy & retention",exact=True).click()
+        privacy.get_by_role("button",name="Withdraw intake consent").click()
+        expect(privacy.get_by_role("button",name="Confirm intake withdrawal")).to_be_disabled()
+        privacy.get_by_label("Confirm withdrawal").check()
+        privacy.get_by_role("button",name="Confirm intake withdrawal").click()
+        expect(privacy.get_by_text("Withdrawn",exact=True)).to_be_visible()
+        expect(panel.get_by_role("button",name="Replay six synthetic reports")).to_be_disabled()
+        id_to_delete=panel.get_by_role("textbox",name="Workspace ID").input_value()
+        privacy.get_by_role("button",name="Delete workspace",exact=True).click()
+        expect(privacy.get_by_role("button",name="Confirm permanent workspace deletion")).to_be_disabled()
+        privacy.get_by_label("Type this workspace ID to confirm").fill(id_to_delete)
+        privacy.get_by_role("button",name="Confirm permanent workspace deletion").click()
+        expect(panel.get_by_text("Workspace deleted · 6 fictional reports removed from active storage.")).to_be_visible()
+        expect(panel.get_by_text("Offline replay",exact=True)).to_be_visible()
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "connected mobile overflow"
     assert not errors, errors

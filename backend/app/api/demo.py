@@ -11,6 +11,7 @@ from app.services.intake import preview, approved
 from app.models.assistance import AnswerInput, AssistanceState
 from app.models.recovery import RecoveryState, RecoveryUpdate
 from app.models.alerts import AlertFeed, AlertAcknowledgement
+from app.models.privacy import PrivacyView, WithdrawIntake, ShortenRetention, DeleteWorkspace, DeletionReceipt
 
 router = APIRouter(prefix="/api/v1/demo/workspaces", tags=["synthetic integration"])
 config_router = APIRouter(prefix="/api/v1/demo", tags=["synthetic integration"])
@@ -51,7 +52,7 @@ def submit(workspace_id: UUID, body: DemoSubmission, repo: ScopedRepository):
 @router.post("/{workspace_id}/intake/preview", response_model=IntakePreview)
 def preview_intake(workspace_id: UUID, body: IntakeDraft, repo: ScopedRepository, request: Request):
     try:
-        repo.get(workspace_id)  # Same access and owner checks, no write.
+        repo.intake_allowed(workspace_id)  # Same owner/retention/consent checks, no write.
     except MissingWorkspace:
         raise HTTPException(404, "Demo workspace not found") from None
     return preview(request.app.state.intake_secret, workspace_id, body)
@@ -60,7 +61,7 @@ def preview_intake(workspace_id: UUID, body: IntakeDraft, repo: ScopedRepository
 @router.post("/{workspace_id}/intake/confirm", response_model=Workspace)
 def confirm_intake(workspace_id: UUID, body: IntakeConfirmation, repo: ScopedRepository, request: Request):
     try:
-        repo.get(workspace_id)
+        repo.intake_allowed(workspace_id)
         if not approved(request.app.state.intake_secret, workspace_id, body.draft, body.preview_token):
             raise HTTPException(409, "Preview expired or does not match; review the report again")
         draft = body.draft
@@ -132,3 +133,41 @@ def acknowledge(workspace_id: UUID, alert_id: UUID, body: AlertAcknowledgement, 
         raise HTTPException(404, "Demo workspace or alert not found") from None
     except Conflict as exc:
         raise HTTPException(409, str(exc)) from None
+
+
+@router.get("/{workspace_id}/privacy", response_model=PrivacyView)
+def privacy(workspace_id: UUID, repo: ScopedRepository):
+    try:
+        return repo.privacy(workspace_id)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace not found") from None
+
+
+@router.post("/{workspace_id}/privacy/withdraw", response_model=PrivacyView)
+def withdraw(workspace_id: UUID, body: WithdrawIntake, repo: ScopedRepository):
+    try:
+        return repo.withdraw(workspace_id,body)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace not found") from None
+    except Conflict as exc:
+        raise HTTPException(409,str(exc)) from None
+
+
+@router.post("/{workspace_id}/privacy/retention", response_model=PrivacyView)
+def retention(workspace_id: UUID, body: ShortenRetention, repo: ScopedRepository):
+    try:
+        return repo.shorten_retention(workspace_id,body)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace not found") from None
+    except Conflict as exc:
+        raise HTTPException(409,str(exc)) from None
+
+
+@router.post("/{workspace_id}/privacy/delete", response_model=DeletionReceipt)
+def delete(workspace_id: UUID, body: DeleteWorkspace, repo: ScopedRepository):
+    try:
+        return repo.delete_workspace(workspace_id,body)
+    except MissingWorkspace:
+        raise HTTPException(404, "Demo workspace not found") from None
+    except Conflict as exc:
+        raise HTTPException(409,str(exc)) from None

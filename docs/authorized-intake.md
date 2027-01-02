@@ -115,8 +115,10 @@ system. Do not submit real data through any route, including preview.
 URL paths/queries are discarded on validation but must never contain live
 secrets in submitted requests.
 
-Before real-world intake: real user identity and scoped consent/revocation,
-authenticated source connectors or OS-permitted opt-in capture, retention/
-deletion, encryption, privacy threat modelling and release validation remain
+Before real-world intake: real user identity and production-grade scoped consent/revocation,
+authenticated source connectors or OS-permitted opt-in capture, production retention/
+deletion and database encryption, privacy threat modelling and release validation remain
 mandatory. No broad SMS/call log access, background interception, network
 scanning, external requests or AI model training is introduced.
+
+CE-16 now provides local connected-workspace [intake withdrawal and retention/deletion](workspace-privacy.md). These controls do not authorize actual device or account access.

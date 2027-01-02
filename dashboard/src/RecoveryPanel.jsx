@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {requestHeaders} from './access.js'
+import EncryptedRecovery from './EncryptedRecovery.jsx'
 import { ClipboardList, Download, FileText } from 'lucide-react'
 import { CHANNELS, formatTime, humanise, primarySource } from './eventModel.js'
 
@@ -97,7 +98,8 @@ export default function RecoveryPanel({workspaceId,event,workspaceRevision,assis
         <details className="investigation-limitations recovery-draft"><summary>Review working incident summary</summary><pre>{state.review_draft}</pre></details>
         <details className="investigation-limitations"><summary>Evidence and recovery limitations</summary><ul>{state.limitations.map(n=><li key={n}>{n}</li>)}</ul></details>
         <div className="workspace-buttons"><button className="primary-button" disabled={disabled} onClick={()=>download(state)}><Download size={16}/> Export synthetic recovery packet</button><button className="text-button" disabled={busy} onClick={()=>request()}>Refresh recovery</button></div>
-        <p className="muted small">The local JSON export is a review packet, not a filed complaint or forensic evidence archive.</p>
+        <p className="muted small">The plain JSON export is not encrypted. Review packets are not filed complaints or forensic evidence archives.</p>
+        <EncryptedRecovery packet={state} disabled={disabled}/>
       </>}
     </div>
   </section>
