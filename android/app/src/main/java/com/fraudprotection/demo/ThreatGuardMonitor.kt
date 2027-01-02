@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -121,17 +122,17 @@ internal fun ThreatGuardMonitor(activity: ComponentActivity, workspace: String, 
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text("ThreatGuard alerts",style=MaterialTheme.typography.titleMedium)
         Text("Opt in to poll only this fictional workspace while the app is in the foreground. No background monitoring, calls, SMS or payment blocking.",style=MaterialTheme.typography.bodySmall)
-        if(!monitoring) Button(enabled=valid,onClick={
+        if(!monitoring) Button(enabled=valid,modifier=Modifier.testTag("start-alerts"),onClick={
             monitoring=true
             if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(activity,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) {
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }) { Text("Start alert monitoring") }
-        else OutlinedButton(onClick={monitoring=false;ack=null;feed=null;notice="Alert monitoring stopped.";clearNotifications(activity,workspace)}) { Text("Stop alert monitoring") }
+        else OutlinedButton(modifier=Modifier.testTag("stop-alerts"),onClick={monitoring=false;ack=null;feed=null;notice="Alert monitoring stopped.";clearNotifications(activity,workspace)}) { Text("Stop alert monitoring") }
         if(monitoring && Build.VERSION.SDK_INT>=33 && !notificationsAllowed(activity)) {
-            TextButton(onClick={permission.launch(Manifest.permission.POST_NOTIFICATIONS)}) { Text("Enable OS notifications") }
+            TextButton(modifier=Modifier.testTag("enable-notifications"),onClick={permission.launch(Manifest.permission.POST_NOTIFICATIONS)}) { Text("Enable OS notifications") }
         }
-        if(notice.isNotBlank()) Text(notice,style=MaterialTheme.typography.bodySmall)
+        if(notice.isNotBlank()) Text(notice,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("alert-status"))
         if(monitoring) feed?.let { current ->
             val pending=current.pending()
             Text("${pending.size} pending · ${current.alerts.size-pending.size} historical · Unverified",style=MaterialTheme.typography.bodySmall)
@@ -141,10 +142,10 @@ internal fun ThreatGuardMonitor(activity: ComponentActivity, workspace: String, 
                     OutlinedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                             Text(alert.priority.replace('_',' ').uppercase(),style=MaterialTheme.typography.labelSmall)
-                            Text(alert.title,style=MaterialTheme.typography.titleSmall)
+                            Text(alert.title,style=MaterialTheme.typography.titleSmall,modifier=Modifier.testTag("alert-title-"+alert.id))
                             Text(alert.instruction,style=MaterialTheme.typography.bodySmall)
                             Text("Report: ${alert.anchorEventId.take(8)} · Synthetic, unverified",style=MaterialTheme.typography.labelSmall)
-                            TextButton(enabled=ack==null,onClick={ack=alert.id}) { Text("Acknowledge") }
+                            TextButton(enabled=ack==null,onClick={ack=alert.id},modifier=Modifier.testTag("alert-ack-"+alert.id)) { Text("Acknowledge") }
                         }
                     }
                 }

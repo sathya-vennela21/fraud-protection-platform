@@ -101,8 +101,11 @@ urgent alert appears. The unrelated transaction report remains separate.
 No notification permission in the release manifest. No push service, Android
 background worker, automatic call/SMS/payment interception, external bank
 communication or real user monitoring. Android CI compiles and runs the feed
-parser/filter tests; physical device/emulator notification-permission and
-notification-display verification remain separate manual acceptance work.
+parser/filter tests. The separate Android emulator acceptance job exercises
+actual API 35 permission denial/grant, notification shade display, redacted
+notification content, UI report submission and acknowledgement. Its outcome
+must be checked in GitHub Actions; a passing emulator run is not a physical
+handset test.
 The device can suppress alerts, and posting is not proof of delivery/read.
 
 Official references: [Android notification runtime permission](https://developer.android.com/develop/ui/compose/notifications/notification-permission),

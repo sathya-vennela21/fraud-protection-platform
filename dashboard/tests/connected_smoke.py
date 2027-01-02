@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 
 url = os.getenv("DASHBOARD_URL", "http://127.0.0.1:4173").rstrip("/")
 token = os.getenv("DEMO_ACCESS_TOKEN", "")
+android_workspace = os.getenv("ANDROID_WORKSPACE_ID", "")
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, executable_path=os.getenv("CHROMIUM_EXECUTABLE"))
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
@@ -18,10 +19,15 @@ with sync_playwright() as p:
     if token:
         expect(panel.get_by_role("button",name="New workspace")).to_be_disabled()
         panel.get_by_label("Demo access token").fill(token)
-    panel.get_by_role("button", name="New workspace").click()
+    if android_workspace:
+        # No browser fixture submissions: the connected workspace was populated by Android.
+        panel.get_by_role("textbox",name="Workspace ID").fill(android_workspace)
+        panel.get_by_role("button",name="Connect",exact=True).click()
+    else:
+        panel.get_by_role("button", name="New workspace").click()
+        expect(page.locator(".event-row")).to_have_count(0)
+        panel.get_by_role("button", name="Replay six synthetic reports").click()
     expect(panel.get_by_text("Local backend", exact=True)).to_be_visible()
-    expect(page.locator(".event-row")).to_have_count(0)
-    panel.get_by_role("button", name="Replay six synthetic reports").click()
     expect(page.locator(".event-row")).to_have_count(6, timeout=15000)
     expect(panel.get_by_role("heading", name="Candidate incidents (1)")).to_be_visible()
     investigation = page.get_by_role("region", name="Fraud investigation demo")
@@ -29,9 +35,17 @@ with sync_playwright() as p:
     expect(investigation.locator(".link-list > li")).to_have_count(7)
     expect(investigation.get_by_text("Separate observations", exact=True)).to_be_visible()
     alerts=page.get_by_role("region",name="ThreatGuard alerts")
-    expect(alerts.get_by_text("Protect the affected account now",exact=True)).to_be_visible()
     urgent_ack=alerts.get_by_role("button",name="Acknowledge Protect the affected account now")
-    urgent_ack.click()
+    if android_workspace:
+        # Acknowledgement made on the installed app must persist in the browser.
+        history=alerts.get_by_text("Alert history",exact=False)
+        expect(history).to_be_visible()
+        history.click()
+        expect(alerts.get_by_text("Protect the affected account now",exact=True)).to_be_visible()
+        history.click()
+    else:
+        expect(alerts.get_by_text("Protect the affected account now",exact=True)).to_be_visible()
+        urgent_ack.click()
     expect(alerts.get_by_text("Alert history",exact=False)).to_be_visible()
     expect(urgent_ack).to_have_count(0)
     page.get_by_role("button",name="Call 1 event").click()
@@ -86,8 +100,9 @@ with sync_playwright() as p:
     panel.get_by_role("textbox",name="Workspace ID").fill(workspace_id)
     panel.get_by_role("button",name="Connect",exact=True).click()
     expect(panel.get_by_text("closed",exact=True)).to_be_visible()
-    panel.get_by_role("button",name="Replay six synthetic reports").click()
-    expect(panel.get_by_role("button",name="Replay six synthetic reports")).to_be_enabled(timeout=15000)
+    if not android_workspace:
+        panel.get_by_role("button",name="Replay six synthetic reports").click()
+        expect(panel.get_by_role("button",name="Replay six synthetic reports")).to_be_enabled(timeout=15000)
     expect(page.locator(".event-row")).to_have_count(6)
     expect(panel.get_by_text("closed",exact=True)).to_be_visible()
     page.get_by_role("button",name="Call 1 event").click()
@@ -100,4 +115,4 @@ with sync_playwright() as p:
     assert not errors, errors
     assert not outside, outside
     browser.close()
-    print("Connected dashboard smoke passed: local API, empty workspace, six reports, graph, protective decision, recovery register, local export, progress persistence, lifecycle, reconnect and retry.")
+    print("Shared Android workspace browser acceptance passed." if android_workspace else "Connected dashboard smoke passed: local API, empty workspace, six reports, graph, protective decision, recovery register, local export, progress persistence, lifecycle, reconnect and retry.")

@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -97,7 +98,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                                     }
                                 },
                                 label = { Text(channel.label) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).testTag("channel-"+channel.wireName),
                             )
                         }
                     }
@@ -137,7 +138,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = draft.consent, onCheckedChange = { update(draft.copy(consent=it)) })
+                    Checkbox(checked = draft.consent, onCheckedChange = { update(draft.copy(consent=it)) }, modifier=Modifier.testTag("consent"))
                     Text("I confirm fictional data only; preview is local and sending requires a separate action.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 }
                 if(errors.isNotEmpty()) Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.errorContainer)) {
@@ -165,7 +166,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                 }
                 if (BuildConfig.DEBUG) FormCard("Local integration") {
                     Text("Create a workspace in the web dashboard. Paste its ID and use adb reverse tcp:8000 tcp:8000. Only the selected built-in channel example is sent; edits are not transmitted.", style=MaterialTheme.typography.bodySmall)
-                    ReportField(workspaceId, "Demo workspace ID", { workspaceId=it; sendResult="" }, maxLength=36)
+                    ReportField(workspaceId, "Demo workspace ID", { workspaceId=it; sendResult="" }, maxLength=36, tag="workspace-id")
                     OutlinedTextField(
                         value=accessToken,
                         onValueChange={ accessToken=it.trim().take(128); sendResult="" },
@@ -174,7 +175,7 @@ private fun ReportScreen(activity: ComponentActivity) {
                         visualTransformation=PasswordVisualTransformation(),
                         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),
                         enabled=!sending,
-                        modifier=Modifier.fillMaxWidth(),
+                        modifier=Modifier.fillMaxWidth().testTag("access-token"),
                     )
                     Text("Leave blank for local SQLite mode. The protected-mode token exists only in this screen's memory.",style=MaterialTheme.typography.bodySmall)
                     Button(
@@ -193,9 +194,9 @@ private fun ReportScreen(activity: ComponentActivity) {
                                 finally { sending = false }
                             }
                         },
-                        modifier=Modifier.fillMaxWidth(),
+                        modifier=Modifier.fillMaxWidth().testTag("send-report"),
                     ) { Text(if(sending) "Sending…" else "Send built-in fictional example") }
-                    if(sendResult.isNotBlank()) Text(sendResult,style=MaterialTheme.typography.bodySmall)
+                    if(sendResult.isNotBlank()) Text(sendResult,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("send-result"))
                     key(workspaceId,accessToken) { ThreatGuardMonitor(activity,workspaceId,accessToken) }
                 }
                 OutlinedButton(onClick = { update(ReportDraft(channel=draft.channel)); networkExpanded=false }, modifier=Modifier.fillMaxWidth()) { Text("Clear report") }
@@ -216,12 +217,12 @@ private fun FormCard(title: String, content: @Composable ColumnScope.() -> Unit)
 }
 
 @Composable
-private fun ReportField(value: String, label: String, onChange: (String)->Unit, keyboard: KeyboardType=KeyboardType.Text, maxLength:Int=200) {
+private fun ReportField(value: String, label: String, onChange: (String)->Unit, keyboard: KeyboardType=KeyboardType.Text, maxLength:Int=200, tag:String?=null) {
     OutlinedTextField(
         value=value, onValueChange={ if(it.length<=maxLength) onChange(it) },
         label={ Text(label) }, singleLine=true,
         keyboardOptions=KeyboardOptions(keyboardType=keyboard),
-        modifier=Modifier.fillMaxWidth(),
+        modifier=Modifier.fillMaxWidth().then(if(tag!=null) Modifier.testTag(tag) else Modifier),
     )
 }
 

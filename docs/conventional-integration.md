@@ -81,10 +81,14 @@ The default setup on this page remains SQLite. The later [protected integration 
 - Guidance and all evidence remain unverified. No models, external feeds,
   real-time interception, or inference from an IP address alone.
 - Android debug client sends only built-in fixtures over ADB reverse;
-  actual device/emulator execution must be validated separately.
+  actual OS execution is tested by the separate Android emulator acceptance job.
+  Physical handset behavior remains a separate acceptance check.
 - CI checks the backend suite, dashboard unit and browser tests, Android
   JVM/build and Kotlin-to-backend contract, and existing PostgreSQL schema
   separately. Browser and Android build require the corresponding runtime.
+  The emulator job also connects an installed debug app and the dashboard
+  to the same disposable protected PostgreSQL workspace. See
+  [emulator verification](emulator-verification.md).
 
 ## Test assertions
 
