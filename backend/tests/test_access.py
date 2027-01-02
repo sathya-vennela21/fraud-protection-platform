@@ -61,11 +61,11 @@ class AccessTests(unittest.TestCase):
         from app.models.workspace import Workspace
         with patch.object(PostgresRepository,"check"), patch("app.core.access.PostgresRepository") as repo:
             repo.return_value.create.return_value=Workspace(workspace_id=uuid4())
-            with TestClient(create_app(access=self.config)) as client:
+            with TestClient(create_app(access=self.config, intelligence_path=Path("operator/catalog.sqlite3"))) as client:
                 response=client.post(BASE,headers={"Authorization":"Bearer "+self.token,"X-Owner-ID":str(uuid4())})
                 self.assertEqual(response.status_code,201,response.text)
                 self.assertEqual(response.headers["cache-control"],"no-store")
-                repo.assert_called_once_with("test-dsn",self.owner)
+                repo.assert_called_once_with("test-dsn",self.owner,Path("operator/catalog.sqlite3"))
 
     def test_local_mode_does_not_accept_a_fake_authentication_signal(self):
         with tempfile.TemporaryDirectory() as tmp, TestClient(create_app(Path(tmp)/"db.sqlite",access=AccessConfig())) as client:

@@ -31,9 +31,15 @@ def parse_time(value):
 
 
 class Catalog:
-    def __init__(self, path=DEFAULT_DB, clock=utc_now):
+    def __init__(self, path=DEFAULT_DB, clock=utc_now, *, read_only=False):
         self.path = Path(path)
         self.clock = clock
+        if read_only:
+            # Never create a catalog or write schema/data from an assessment.
+            self.db = sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)
+            self.db.row_factory = sqlite3.Row
+            self.db.execute("PRAGMA query_only=ON")
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path, timeout=30)
         self.db.row_factory = sqlite3.Row
@@ -130,11 +136,15 @@ class Catalog:
                 "mode": source.mode, "status": status, "note": source.note,
                 "last_attempt": dict(attempt) if attempt else None, "snapshot": metadata}
 
-    def status(self, source_id):
+    def snapshot_view(self, source_id):
+        # The runtime wraps all these reads in one read-only transaction.
         source = BY_ID[source_id]
         metadata, records = self._snapshot(source_id)
         attempt = self.db.execute("SELECT attempted_at,outcome,error FROM attempts WHERE source_id=?", (source_id,)).fetchone()
-        return self._status(source, metadata, records, attempt)
+        return self._status(source, metadata, records, attempt), records
+
+    def status(self, source_id):
+        return self.snapshot_view(source_id)[0]
 
     def inventory(self):
         return {"schema_version": SCHEMA_VERSION, "sources": [self.status(s.id) for s in SOURCES],

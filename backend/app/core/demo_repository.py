@@ -14,6 +14,7 @@ from app.models.recovery import RecoveryRecord, RecoveryUpdate
 from app.services.recovery import build as build_recovery
 from app.services.normalisation import normalise
 from app.services.orchestrator import append_event
+from app.intelligence.runtime import read_catalog
 from app.models.alerts import AlertFeed, AlertAcknowledgement
 from app.services.alerts import after_event, after_answer
 
@@ -27,8 +28,9 @@ class Conflict(Exception):
 
 
 class DemoRepository:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, intelligence_path: Path | None = None):
         self.path = path
+        self.intelligence_path = intelligence_path
 
     def connect(self):
         conn = sqlite3.connect(self.path, timeout=10)
@@ -120,7 +122,7 @@ class DemoRepository:
             if len(workspace.events) >= 50:
                 raise Conflict("Workspace is full (50 reports); create a new demo")
             event = normalise(submission.event)
-            updated = append_event(workspace, event)
+            updated = append_event(workspace, event, read_catalog(self.intelligence_path))
             self.persist_event(conn, workspace_id, event)
             self._save(conn, updated)
             feed = self._alert_feed(conn, workspace_id)
